@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldnotes — Small things, noticed</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3f8;
+      --card: #fff;
+      --ink: #241c2b;
+      --muted: #777080;
+      --line: #e5dfea;
+      --purple: #54406e;
+      --purple-dark: #39264f;
+      --purple-soft: #eee8f5;
+      --accent: #8b3fa8;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(
+          ellipse 110% 40rem at 50% 0%,
+          rgb(139 63 168 / 18%),
+          transparent 75%
+        ),
+        linear-gradient(
+          180deg,
+          #ece5f2 0,
+          #f1edf5 24rem,
+          var(--paper) 46rem,
+          var(--paper) 100%
+        );
+      background-color: var(--paper);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      font: 1rem/1.7 var(--sans);
+    }
+
+    .site-header {
+      color: #fff;
+      background: var(--purple-dark);
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-banner-wrap {
+      width: 100%;
+      height: 10vh;
+      background-color: #412c67;
+      background-image: url("images/header.png");
+      background-repeat: repeat-x;
+      background-position: center;
+      background-size: auto 100%;
+    }
+
+    .header-inner {
+      width: min(100% - 2.5rem, 66rem);
+      min-height: 3.2rem;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .wordmark {
+      color: white;
+      font: 700 1.4rem/1 var(--serif);
+      letter-spacing: -0.04em;
+      text-decoration: none;
+    }
+
+    .header-note {
+      color: #d9cfe3;
+      font-size: 0.85rem;
+    }
+
+    .page {
+      width: min(100% - 2.5rem, 66rem);
+      margin: 4.5rem auto;
+    }
+
+    .intro {
+      max-width: 42rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.7rem;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font: 400 clamp(3rem, 8vw, 5.8rem)/0.98 var(--serif);
+      letter-spacing: -0.065em;
+    }
+
+    .intro-text {
+      max-width: 31rem;
+      margin: 1.2rem 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .section-label::after {
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+      content: "";
+    }
+
+    /* Hide actual radio controls while keeping them keyboard-accessible. */
+    .filter-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .tag-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .tag-filter label,
+    .tag-chip {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--purple);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 650;
+      line-height: 1.5;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .tag-filter label:hover,
+    .tag-chip:hover {
+      border-color: var(--purple);
+      background: var(--purple-soft);
+    }
+
+    #filter-all:checked ~ .tag-filter label[for="filter-all"],
+    #filter-incompetent:checked ~ .tag-filter label[for="filter-incompetent"],
+    #filter-lazy:checked ~ .tag-filter label[for="filter-lazy"],
+    #filter-malice:checked ~ .tag-filter label[for="filter-malice"] {
+      border-color: var(--purple);
+      background: var(--purple);
+      color: #fff;
+    }
+
+    #filter-all:focus-visible ~ .tag-filter label[for="filter-all"],
+    #filter-incompetent:focus-visible ~ .tag-filter label[for="filter-incompetent"],
+    #filter-lazy:focus-visible ~ .tag-filter label[for="filter-lazy"],
+    #filter-malice:focus-visible ~ .tag-filter label[for="filter-malice"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .posts {
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    #filter-incompetent:checked ~ .posts .post:not(.tag-incompetent),
+    #filter-lazy:checked ~ .posts .post:not(.tag-lazy),
+    #filter-malice:checked ~ .posts .post:not(.tag-malice) {
+      display: none;
+    }
+
+    .post {
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      box-shadow: 0 4px 18px rgb(45 30 55 / 4%);
+    }
+
+    .post-top {
+      padding: 1.5rem 1.7rem 1.2rem;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin: 0 0 0.7rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .meta-dot { color: #bcb2c5; }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0 0 0.7rem;
+    }
+
+    .tag-chip {
+      padding: 0.15rem 0.55rem;
+      border-color: transparent;
+      background: var(--purple-soft);
+      font-size: 0.72rem;
+      text-decoration: none;
+    }
+
+    details > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details > summary::-webkit-details-marker { display: none; }
+
+    .post-title {
+      font: 400 clamp(1.5rem, 4vw, 2.15rem)/1.15 var(--serif);
+      letter-spacing: -0.035em;
+    }
+
+    .toggle-icon {
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 2rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--purple);
+      font-size: 1.15rem;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .toggle-icon::before { content: "↓"; }
+
+    details[open] .toggle-icon {
+      transform: rotate(180deg);
+      background: var(--purple-soft);
+    }
+
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+      border-radius: 2px;
+    }
+
+    .post-preview {
+      max-width: 42rem;
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .post-body {
+      padding: 0 1.7rem 1.7rem;
+      animation: reveal 220ms ease-out;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    figure {
+      max-width: 52rem;
+      margin: 0 auto 1.5rem;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      max-height: 34rem;
+      object-fit: cover;
+      border-radius: 0.35rem;
+    }
+
+    .image-link {
+      display: block;
+      cursor: zoom-in;
+    }
+
+    figcaption {
+      margin-top: 0.55rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .article-copy {
+      max-width: 52rem;
+      margin: 0 auto;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    .article-copy p:first-child { margin-top: 0; }
+
+    .article-copy h3 {
+      margin: 1.7rem 0 0.45rem;
+      font: 400 1.4rem/1.2 var(--serif);
+      text-align: left;
+    }
+
+    .article-copy ul {
+      padding-left: 1.4rem;
+    }
+
+    .article-copy blockquote {
+      margin: 1.5rem 0;
+      padding: 0.2rem 0 0.2rem 1rem;
+      border-left: 2px solid var(--accent);
+      color: var(--muted);
+      font: italic 1.15rem/1.5 var(--serif);
+      text-align: left;
+    }
+
+    .article-copy a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
+
+    .article-copy a:hover {
+      color: var(--purple-dark);
+    }
+
+    .post-end {
+      margin-top: 1.5rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    /* CSS-only image preview toggles; these don't change the URL or scroll position. */
+    .image-preview-toggle {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .image-lightbox {
+      display: none;
+    }
+
+    #preview-exposed:checked + .image-lightbox,
+    #preview-old-machine:checked + .image-lightbox {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    .image-lightbox-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgb(24 16 31 / 88%);
+      cursor: zoom-out;
+    }
+
+    .image-lightbox-image {
+      position: relative;
+      z-index: 1;
+      display: block;
+      max-width: min(100%, 90rem);
+      max-height: calc(100vh - 4rem);
+      object-fit: contain;
+      border-radius: 0.35rem;
+      box-shadow: 0 12px 50px rgb(0 0 0 / 35%);
+    }
+
+    .image-lightbox-close {
+      position: absolute;
+      z-index: 2;
+      top: 1rem;
+      right: 1.25rem;
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 45%);
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      font: 1.7rem/1 var(--sans);
+    }
+
+    .image-lightbox-close:hover {
+      background: rgb(255 255 255 / 16%);
+    }
+
+    #preview-exposed:focus-visible + .image-lightbox .image-lightbox-close,
+    #preview-old-machine:focus-visible + .image-lightbox .image-lightbox-close {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner,
+      .page {
+        width: min(100% - 1.5rem, 66rem);
+      }
+
+      .header-inner { min-height: 3.2rem; }
+      .header-note { font-size: 0.75rem; }
+      .page { margin: 3rem auto; }
+      .intro { margin-bottom: 2.5rem; }
+      .post-top { padding: 1.2rem 1.1rem 1rem; }
+      .post-body { padding: 0 1.1rem 1.2rem; }
+
+      .article-copy {
+        text-align: left;
+        hyphens: auto;
+      }
+
+      #preview-exposed:checked + .image-lightbox,
+      #preview-old-machine:checked + .image-lightbox {
+        padding: 1rem;
+      }
+
+      .image-lightbox-image {
+        max-height: calc(100vh - 2rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="header-banner-wrap" aria-hidden="true"></div>
+
+    <div class="header-inner">
+      <a class="wordmark" href="#">#gentoosucks</a>
+      <span class="header-note">Exposing lazyness and incompetence</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">Protecting people from a bad project</p>
+      <h1>Gentoo<br>SUCKS.</h1>
+      <p class="intro-text">
+        Objective observations, noted by reading available manuals and source code.
+      </p>
+    </section>
+
+    <p class="section-label">Browse by tag</p>
+
+    <!-- Keep these radio inputs before .tag-filter and .posts for the CSS filters. -->
+    <input class="filter-input" type="radio" name="tag-filter" id="filter-all" checked>
+    <input class="filter-input" type="radio" name="tag-filter" id="filter-incompetent">
+    <input class="filter-input" type="radio" name="tag-filter" id="filter-lazy">
+    <input class="filter-input" type="radio" name="tag-filter" id="filter-malice">
+
+    <nav class="tag-filter" aria-label="Filter posts by tag">
+      <label for="filter-all">All posts</label>
+      <label for="filter-incompetent">Incompetent</label>
+      <label for="filter-lazy">Lazy</label>
+      <label for="filter-malice">Malice</label>
+    </nav>
+
+    <section class="posts" aria-label="Posts">
+      <article class="post tag-incompetent tag-lazy">
+        <div class="post-top">
+          <p class="post-meta">
+            <time datetime="2026-12-27">December 27, 2026</time>
+            <span class="meta-dot">·</span>
+            <span>1 min read</span>
+          </p>
+
+          <p class="tag-list">
+            <label class="tag-chip" for="filter-incompetent">Incompetent</label>
+            <label class="tag-chip" for="filter-lazy">Lazy</label>
+          </p>
+
+          <details open>
+            <summary>
+              <span class="post-title">Regarded Gentoo devs ignore a problem for 3 years (average time)</span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+
+            <div class="post-body">
+              <figure>
+                <label class="image-link" for="preview-exposed">
+                  <img src="images/exposed_1.png" alt="Image accompanying the post">
+                </label>
+              </figure>
+
+              <div class="article-copy">
+                <p>This is absolutely hilarious.</p>
+
+                <p>
+                  This repo has 3 open issues. And one of them is literally
+                  describing a problem I have had with the software—except the
+                  problem has persisted for 3+ years.
+                </p>
+
+                <p>
+                  You are probably thinking that the solution is super hard to
+                  implement. No one would be that lazy and incompetent.
+                  Borderline maliciously spiteful for no reason...
+                </p>
+
+                <p>Well...</p>
+
+                <p>
+                  The solution is literally deleting 2 words—invocations of a
+                  function that serves no purpose and has no place in what
+                  should be a simple folder creation functionality.
+                </p>
+
+                <p>Well, you can look for yourself if you don't believe me:</p>
+
+                <p>
+                  <a href="https://github.com/gentoo/eselect-repository/pull/25">
+                    Pull request from 3 years ago
+                  </a><br>
+                  <a href="https://github.com/gentoo/eselect-repository/issues/37">
+                    My Issue, closed in minutes, with no comment
+                  </a><br>
+                  <a href="https://github.com/gentoo/eselect-repository/blob/master/repository.eselect.in#L45">
+                    update_cache()
+                  </a><br>
+                  <a href="https://github.com/gentoo/eselect-repository/blob/master/repository.eselect.in#L224">
+                    do_create()
+                  </a>
+                </p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="post tag-incompetent tag-malice">
+        <div class="post-top">
+          <p class="post-meta">
+            <time datetime="2026-04-12">April 12, 2026</time>
+            <span class="meta-dot">·</span>
+            <span>3 min read</span>
+          </p>
+
+          <p class="tag-list">
+            <label class="tag-chip" for="filter-incompetent">Incompetent</label>
+            <label class="tag-chip" for="filter-malice">Malice</label>
+          </p>
+
+          <details>
+            <summary>
+              <span class="post-title">Giving an old machine a second life</span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+
+            <p class="post-preview">
+              I cleaned it up, installed a lightweight system, and put it back
+              to work as a little home server.
+            </p>
+
+            <div class="post-body">
+              <figure>
+                <label class="image-link" for="preview-old-machine">
+                  <img src="images/old-machine.jpg" alt="An older computer on a workbench">
+                </label>
+                <figcaption>Still useful after all these years.</figcaption>
+              </figure>
+
+              <div class="article-copy">
+                <p>
+                  The machine had been sitting unused for a while. After a
+                  careful cleanup and a fresh install, it turned out to be
+                  perfectly capable of handling a few simple jobs.
+                </p>
+
+                <h3>What changed</h3>
+                <ul>
+                  <li>Removed the dust and checked the fans.</li>
+                  <li>Installed only the software it actually needed.</li>
+                  <li>Put it somewhere it could run quietly.</li>
+                </ul>
+
+                <p class="post-end">Filed under: Linux, hardware, repairs</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="post tag-lazy">
+        <div class="post-top">
+          <p class="post-meta">
+            <time datetime="2026-04-04">April 4, 2026</time>
+            <span class="meta-dot">·</span>
+            <span>2 min read</span>
+          </p>
+
+          <p class="tag-list">
+            <label class="tag-chip" for="filter-lazy">Lazy</label>
+          </p>
+
+          <details>
+            <summary>
+              <span class="post-title">Notes on a more comfortable workspace</span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+
+            <p class="post-preview">
+              Better lighting and a clear desk made a bigger difference than
+              any new gadget.
+            </p>
+
+            <div class="post-body">
+              <div class="article-copy">
+                <p>
+                  I moved the desk closer to the window, raised the monitor a
+                  little, and cleared away the things I wasn’t using. It’s a
+                  small change, but the room feels more inviting now.
+                </p>
+
+                <p class="post-end">Filed under: workspace, habits</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <input class="image-preview-toggle" type="checkbox" id="preview-exposed">
+  <div class="image-lightbox">
+    <label class="image-lightbox-backdrop" for="preview-exposed" aria-label="Close image preview"></label>
+    <img class="image-lightbox-image" src="images/exposed_1.png" alt="Larger preview of the post image">
+    <label class="image-lightbox-close" for="preview-exposed" aria-label="Close image preview">×</label>
+  </div>
+
+  <input class="image-preview-toggle" type="checkbox" id="preview-old-machine">
+  <div class="image-lightbox">
+    <label class="image-lightbox-backdrop" for="preview-old-machine" aria-label="Close image preview"></label>
+    <img class="image-lightbox-image" src="images/old-machine.jpg" alt="Larger preview of an older computer on a workbench">
+    <label class="image-lightbox-close" for="preview-old-machine" aria-label="Close image preview">×</label>
+  </div>
+</body>
+</html>

@@ -389,6 +389,7 @@
     #preview-meme2:checked + .image-lightbox,
     #preview-exposed4:checked + .image-lightbox,
     #preview-exposed5:checked + .image-lightbox,
+    #preview-exposed6:checked + .image-lightbox,
     #preview-old-machine:checked + .image-lightbox {
       position: fixed;
       z-index: 1000;
@@ -443,6 +444,7 @@
     #preview-meme2:focus-visible + .image-lightbox .image-lightbox-close,
     #preview-exposed4:focus-visible + .image-lightbox .image-lightbox-close,
     #preview-exposed5:focus-visible + .image-lightbox .image-lightbox-close,
+    #preview-exposed6:focus-visible + .image-lightbox .image-lightbox-close,
     #preview-old-machine:focus-visible + .image-lightbox .image-lightbox-close {
       outline: 2px solid #fff;
       outline-offset: 3px;
@@ -473,6 +475,7 @@
       #preview-meme2:checked + .image-lightbox,
       #preview-exposed4:checked + .image-lightbox,
       #preview-exposed5:checked + .image-lightbox,
+      #preview-exposed6:checked + .image-lightbox,
       #preview-old-machine:checked + .image-lightbox {
         padding: 1rem;
       }
@@ -526,6 +529,98 @@
     </nav>
 
     <section class="posts" aria-label="Posts">
+
+      <article class="post tag-incompetent tag-lazy">
+        <div class="post-top">
+          <p class="post-meta">
+            <time datetime="2026-12-29">December 31, 2026</time>
+            <span class="meta-dot">·</span>
+            <span>1 min read</span>
+          </p>
+
+          <p class="tag-list">
+            <label class="tag-chip" for="filter-incompetent">Incompetent</label>
+            <label class="tag-chip" for="filter-lazy">Lazy</label>
+          </p>
+
+          <details open>
+            <summary>
+              <span class="post-title">Another day another find of shitty false unmaintained documentation.</span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+
+            <div class="post-body">
+              <figure>
+                <label class="image-link" for="preview-exposed6">
+                  <img src="images/exposed_6.png" alt="Image accompanying the post">
+                </label>
+              </figure>
+
+              <div class="article-copy">
+                <p>Let's end the year with another Wiki blunder.</p>
+
+                <p>
+                  I would like to help the lazy wiki maintainers, but they were
+                  mean to me and banned me for exposing too many of their
+                  shenanigans.
+                </p>
+
+                <p>
+                  Oh well. 
+                </p>
+
+                <p>
+                  Anyway, the problem here is that the Handbook mentions
+                  'auto-sync' as a property for layout.conf.
+                  <a href="https://wiki.gentoo.org/wiki/Handbook:AMD64/Portage/CustomTree#Defining_a_custom_ebuild_repository">
+                    https://wiki.gentoo.org/wiki/Handbook:AMD64/Portage/CustomTree#Defining_a_custom_ebuild_repository
+                  </a><br>
+                </p>
+
+                <p>
+                  But this exists neither on the layout.conf pages, nor the portage
+                  manual.
+                  <br>
+                  <a href="https://wiki.gentoo.org/wiki/Repository_format/metadata/layout.conf">
+                    https://wiki.gentoo.org/wiki/Repository_format/metadata/layout.conf
+                  </a><br>
+                  <a href="https://www.gentoo.org/glep/glep-0082.html#configuration-keys">
+                    https://www.gentoo.org/glep/glep-0082.html#configuration-keys
+                  </a><br>
+                  <a href="https://github.com/gentoo/portage/blob/master/man/portage.5">
+                    https://github.com/gentoo/portage/blob/master/man/portage.5
+                  </a><br>
+                </p>
+
+                <p>
+                  This isn't an isolated incident. I found SO MANY problems in Gentoo docs
+                  and source code this year. This is a long-going pattern that highlights
+                  the fact that the Gentoo project focuses too much on how to restrict its
+                  users freedom by imposing hardly avoidable manifest and metadata checks
+                  on anyone who tries to do anything besides blindly downloading the newest
+                  slop.
+                </p>
+
+                <p>
+                  Absolute hipocrisy, pretending to be against AI, and then.. NOT not
+                  providing any support for downgrading packages - BUT actively making it their
+                  life goal to make is as complicated as humanely possible.
+                </p>
+
+                <p>
+                  So it's only understandable that between this, banning any people who find issues,
+                  thinking of new ways to prevent me from joining the forums, making threads about me,
+                  reading super mario trivia to better detect me... That they simply don't have the
+                  time to actually maintain any documentation, or delete 10 characters for a problem
+                  mentioned 3 years ago on github.
+                </p>
+
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+
 
       <article class="post tag-malice">
         <div class="post-top">
@@ -850,6 +945,13 @@
     <label class="image-lightbox-backdrop" for="preview-exposed5" aria-label="Close image preview"></label>
     <img class="image-lightbox-image" src="images/exposed_5.png" alt="Larger preview of the post image">
     <label class="image-lightbox-close" for="preview-exposed5" aria-label="Close image preview">×</label>
+  </div>
+
+  <input class="image-preview-toggle" type="checkbox" id="preview-exposed6">
+  <div class="image-lightbox">
+    <label class="image-lightbox-backdrop" for="preview-exposed6" aria-label="Close image preview"></label>
+    <img class="image-lightbox-image" src="images/exposed_6.png" alt="Larger preview of the post image">
+    <label class="image-lightbox-close" for="preview-exposed6" aria-label="Close image preview">×</label>
   </div>
 
 </body>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>COLOR.MAP(5)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">COLOR.MAP(5)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">COLOR.MAP(5)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">color.map - custom color settings for Portage</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<p class="Pp"><b>/etc/portage/color.map</b></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp">This file contains variables that define color classes used by
+    Portage. Portage will check this file first for color classes settings. If
+    no setting of given color class is found in /etc/portage/color.map, Portage
+    uses default value defined internally.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNTAX"><a class="permalink" href="#SYNTAX">SYNTAX</a></h1>
+<p class="Pp"><b>VARIABLE</b> = <i>[space delimited list of attributes or ansi
+    code</i> <i>pattern]</i></p>
+<dl class="Bl-tag">
+  <dt id="ATTRIBUTE"><a class="permalink" href="#ATTRIBUTE"><b>ATTRIBUTE</b> =
+    <i>[space delimited list of attributes or ansi code pattern]</i></a></dt>
+  <dd></dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="VARIABLES"><a class="permalink" href="#VARIABLES">VARIABLES</a></h1>
+<dl class="Bl-tag">
+  <dt id="NORMAL"><a class="permalink" href="#NORMAL"><b>NORMAL</b> =
+    <i>&quot;normal&quot;</i></a></dt>
+  <dd>Defines color used for some words occurring in other contexts than those
+      below.</dd>
+  <dt id="BAD"><a class="permalink" href="#BAD"><b>BAD</b> =
+    <i>&quot;red&quot;</i></a></dt>
+  <dd>Defines color used for some words occurring in bad context.</dd>
+  <dt id="BRACKET"><a class="permalink" href="#BRACKET"><b>BRACKET</b> =
+    <i>&quot;blue&quot;</i></a></dt>
+  <dd>Defines color used for brackets.</dd>
+  <dt id="GOOD"><a class="permalink" href="#GOOD"><b>GOOD</b> =
+    <i>&quot;green&quot;</i></a></dt>
+  <dd>Defines color used for some words occurring in good context.</dd>
+  <dt id="HILITE"><a class="permalink" href="#HILITE"><b>HILITE</b> =
+    <i>&quot;teal&quot;</i></a></dt>
+  <dd>Defines color used for highlighted words.</dd>
+  <dt id="INFORM"><a class="permalink" href="#INFORM"><b>INFORM</b> =
+    <i>&quot;darkgreen&quot;</i></a></dt>
+  <dd>Defines color used for informational words.</dd>
+  <dt id="MERGE_LIST_PROGRESS"><a class="permalink" href="#MERGE_LIST_PROGRESS"><b>MERGE_LIST_PROGRESS</b>
+    = <i>&quot;yellow&quot;</i></a></dt>
+  <dd>Defines color used for numbers indicating merge progress.</dd>
+  <dt id="PKG_BLOCKER"><a class="permalink" href="#PKG_BLOCKER"><b>PKG_BLOCKER</b>
+    = <i>&quot;red&quot;</i></a></dt>
+  <dd>Defines color used for unsatisfied blockers.</dd>
+  <dt id="PKG_BLOCKER_SATISFIED"><a class="permalink" href="#PKG_BLOCKER_SATISFIED"><b>PKG_BLOCKER_SATISFIED</b>
+    = <i>&quot;teal&quot;</i></a></dt>
+  <dd>Defines color used for satisfied blockers.</dd>
+  <dt id="PKG_MERGE"><a class="permalink" href="#PKG_MERGE"><b>PKG_MERGE</b> =
+    <i>&quot;darkgreen&quot;</i></a></dt>
+  <dd>Defines color used for packages planned to be merged.</dd>
+  <dt id="PKG_MERGE_SYSTEM"><a class="permalink" href="#PKG_MERGE_SYSTEM"><b>PKG_MERGE_SYSTEM</b>
+    = <i>&quot;darkgreen&quot;</i></a></dt>
+  <dd>Defines color used for system packages planned to be merged.</dd>
+  <dt id="PKG_MERGE_WORLD"><a class="permalink" href="#PKG_MERGE_WORLD"><b>PKG_MERGE_WORLD</b>
+    = <i>&quot;green&quot;</i></a></dt>
+  <dd>Defines color used for world packages planned to be merged.</dd>
+  <dt id="PKG_BINARY_MERGE"><a class="permalink" href="#PKG_BINARY_MERGE"><b>PKG_BINARY_MERGE</b>
+    = <i>&quot;purple&quot;</i></a></dt>
+  <dd>Defines color used for packages planned to be merged using a binary
+      package.</dd>
+  <dt id="PKG_BINARY_MERGE_SYSTEM"><a class="permalink" href="#PKG_BINARY_MERGE_SYSTEM"><b>PKG_BINARY_MERGE_SYSTEM</b>
+    = <i>&quot;purple&quot;</i></a></dt>
+  <dd>Defines color used for system packages planned to be merged using a binary
+      package.</dd>
+  <dt id="PKG_BINARY_MERGE_WORLD"><a class="permalink" href="#PKG_BINARY_MERGE_WORLD"><b>PKG_BINARY_MERGE_WORLD</b>
+    = <i>&quot;fuchsia&quot;</i></a></dt>
+  <dd>Defines color used for world packages planned to be merged using a binary
+      package.</dd>
+  <dt id="PKG_NOMERGE"><a class="permalink" href="#PKG_NOMERGE"><b>PKG_NOMERGE</b>
+    = <i>&quot;teal&quot;</i></a></dt>
+  <dd>Defines color used for packages not planned to be merged.</dd>
+  <dt id="PKG_NOMERGE_SYSTEM"><a class="permalink" href="#PKG_NOMERGE_SYSTEM"><b>PKG_NOMERGE_SYSTEM</b>
+    = <i>&quot;teal&quot;</i></a></dt>
+  <dd>Defines color used for system packages not planned to be merged.</dd>
+  <dt id="PKG_NOMERGE_WORLD"><a class="permalink" href="#PKG_NOMERGE_WORLD"><b>PKG_NOMERGE_WORLD</b>
+    = <i>&quot;blue&quot;</i></a></dt>
+  <dd>Defines color used for world packages not planned to be merged.</dd>
+  <dt id="PKG_UNINSTALL"><a class="permalink" href="#PKG_UNINSTALL"><b>PKG_UNINSTALL</b>
+    = <i>&quot;red&quot;</i></a></dt>
+  <dd>Defines color used for packages planned to be uninstalled in order to
+      resolve conflicts.</dd>
+  <dt id="PROMPT_CHOICE_DEFAULT"><a class="permalink" href="#PROMPT_CHOICE_DEFAULT"><b>PROMPT_CHOICE_DEFAULT</b>
+    = <i>&quot;green&quot;</i></a></dt>
+  <dd>Defines color used for the default choice at a prompt.</dd>
+  <dt id="PROMPT_CHOICE_OTHER"><a class="permalink" href="#PROMPT_CHOICE_OTHER"><b>PROMPT_CHOICE_OTHER</b>
+    = <i>&quot;red&quot;</i></a></dt>
+  <dd>Defines color used for a non-default choice at a prompt.</dd>
+  <dt id="SECURITY_WARN"><a class="permalink" href="#SECURITY_WARN"><b>SECURITY_WARN</b>
+    = <i>&quot;red&quot;</i></a></dt>
+  <dd>Defines color used for security warnings.</dd>
+  <dt id="UNMERGE_WARN"><a class="permalink" href="#UNMERGE_WARN"><b>UNMERGE_WARN</b>
+    = <i>&quot;red&quot;</i></a></dt>
+  <dd>Defines color used for unmerge warnings.</dd>
+  <dt id="WARN"><a class="permalink" href="#WARN"><b>WARN</b> =
+    <i>&quot;yellow&quot;</i></a></dt>
+  <dd>Defines color used for warnings.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="LIST_OF_VALID_ATTRIBUTES"><a class="permalink" href="#LIST_OF_VALID_ATTRIBUTES">LIST
+  OF VALID ATTRIBUTES</a></h1>
+<dl class="Bl-tag">
+  <dt id="Foreground"><a class="permalink" href="#Foreground"><b>Foreground
+    colors</b></a></dt>
+  <dd></dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="black"><a class="permalink" href="#black"><b>black</b></a></dt>
+  <dd></dd>
+  <dt id="darkgray"><a class="permalink" href="#darkgray"><b>darkgray</b></a></dt>
+  <dd></dd>
+  <dt id="darkred"><a class="permalink" href="#darkred"><b>darkred</b></a></dt>
+  <dd></dd>
+  <dt id="red"><a class="permalink" href="#red"><b>red</b></a></dt>
+  <dd></dd>
+  <dt id="darkgreen"><a class="permalink" href="#darkgreen"><b>darkgreen</b></a></dt>
+  <dd></dd>
+  <dt id="green"><a class="permalink" href="#green"><b>green</b></a></dt>
+  <dd></dd>
+  <dt id="brown"><a class="permalink" href="#brown"><b>brown</b></a></dt>
+  <dd></dd>
+  <dt id="yellow"><a class="permalink" href="#yellow"><b>yellow</b></a></dt>
+  <dd></dd>
+  <dt id="darkyellow"><a class="permalink" href="#darkyellow"><b>darkyellow</b></a></dt>
+  <dd></dd>
+  <dt id="darkblue"><a class="permalink" href="#darkblue"><b>darkblue</b></a></dt>
+  <dd></dd>
+  <dt id="blue"><a class="permalink" href="#blue"><b>blue</b></a></dt>
+  <dd></dd>
+  <dt id="purple"><a class="permalink" href="#purple"><b>purple</b></a></dt>
+  <dd></dd>
+  <dt id="fuchsia"><a class="permalink" href="#fuchsia"><b>fuchsia</b></a></dt>
+  <dd></dd>
+  <dt id="teal"><a class="permalink" href="#teal"><b>teal</b></a></dt>
+  <dd></dd>
+  <dt id="turquoise"><a class="permalink" href="#turquoise"><b>turquoise</b> =
+    <b>darkteal</b></a></dt>
+  <dd></dd>
+  <dt id="lightgray"><a class="permalink" href="#lightgray"><b>lightgray</b></a></dt>
+  <dd></dd>
+  <dt id="white"><a class="permalink" href="#white"><b>white</b></a></dt>
+  <dd></dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="Background"><a class="permalink" href="#Background"><b>Background
+    colors</b></a></dt>
+  <dd></dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="bg_black"><a class="permalink" href="#bg_black"><b>bg_black</b></a></dt>
+  <dd></dd>
+  <dt id="bg_darkred"><a class="permalink" href="#bg_darkred"><b>bg_darkred</b></a></dt>
+  <dd></dd>
+  <dt id="bg_darkgreen"><a class="permalink" href="#bg_darkgreen"><b>bg_darkgreen</b></a></dt>
+  <dd></dd>
+  <dt id="bg_brown"><a class="permalink" href="#bg_brown"><b>bg_brown</b> =
+    <b>bg_darkyellow</b></a></dt>
+  <dd></dd>
+  <dt id="bg_darkblue"><a class="permalink" href="#bg_darkblue"><b>bg_darkblue</b></a></dt>
+  <dd></dd>
+  <dt id="bg_purple"><a class="permalink" href="#bg_purple"><b>bg_purple</b></a></dt>
+  <dd></dd>
+  <dt id="bg_teal"><a class="permalink" href="#bg_teal"><b>bg_teal</b></a></dt>
+  <dd></dd>
+  <dt id="bg_lightgray"><a class="permalink" href="#bg_lightgray"><b>bg_lightgray</b></a></dt>
+  <dd></dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="Other"><a class="permalink" href="#Other"><b>Other
+    attributes</b></a></dt>
+  <dd></dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="normal"><a class="permalink" href="#normal"><b>normal</b></a></dt>
+  <dd></dd>
+  <dt id="no"><a class="permalink" href="#no"><b>no-attr</b></a></dt>
+  <dd></dd>
+  <dt id="reset"><a class="permalink" href="#reset"><b>reset</b></a></dt>
+  <dd></dd>
+  <dt id="bold"><a class="permalink" href="#bold"><b>bold</b></a></dt>
+  <dd></dd>
+  <dt id="faint"><a class="permalink" href="#faint"><b>faint</b></a></dt>
+  <dd></dd>
+  <dt id="standout"><a class="permalink" href="#standout"><b>standout</b></a></dt>
+  <dd></dd>
+  <dt id="no~2"><a class="permalink" href="#no~2"><b>no-standout</b></a></dt>
+  <dd></dd>
+  <dt id="underline"><a class="permalink" href="#underline"><b>underline</b></a></dt>
+  <dd></dd>
+  <dt id="no~3"><a class="permalink" href="#no~3"><b>no-underline</b></a></dt>
+  <dd></dd>
+  <dt id="blink"><a class="permalink" href="#blink"><b>blink</b></a></dt>
+  <dd></dd>
+  <dt id="no~4"><a class="permalink" href="#no~4"><b>no-blink</b></a></dt>
+  <dd></dd>
+  <dt id="overline"><a class="permalink" href="#overline"><b>overline</b></a></dt>
+  <dd></dd>
+  <dt id="no~5"><a class="permalink" href="#no~5"><b>no-overline</b></a></dt>
+  <dd></dd>
+  <dt id="reverse"><a class="permalink" href="#reverse"><b>reverse</b></a></dt>
+  <dd></dd>
+  <dt id="no~6"><a class="permalink" href="#no~6"><b>no-reverse</b></a></dt>
+  <dd></dd>
+  <dt id="invisible"><a class="permalink" href="#invisible"><b>invisible</b></a></dt>
+  <dd></dd>
+</dl>
+</div>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report bugs via https://bugs.gentoo.org/</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Arfrever Frehtes Taifersar Arahesis &lt;arfrever@apache.org&gt;</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<dl class="Bl-tag">
+  <dt><b>/etc/portage/color.map</b></dt>
+  <dd>Contains variables customizing colors.</dd>
+  <dt><b>/etc/portage/make.conf</b></dt>
+  <dd>Contains other variables.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>console_codes</b>(4), <b>make.conf</b>(5), <b>portage</b>(5),
+    <b>emerge</b>(1), <b>ebuild</b>(1), <b>ebuild</b>(5)</p>
+<dl class="Bl-tag">
+  <dt id="The"><a class="permalink" href="#The">The
+    <i>/usr/lib/portage/lib/portage/output.py</i> Python module.</a></dt>
+  <dd></dd>
+</dl>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Jul 2013</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

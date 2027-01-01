@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>DISPATCH-CONF(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">DISPATCH-CONF(1)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">DISPATCH-CONF(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">dispatch-conf - Sanely update configuration files after emerging
+    new packages</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<p class="Pp"><b>dispatch-conf</b></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><i>dispatch-conf</i> is designed to be run after merging new
+    packages in order to see if there are updates to the configuration files. If
+    a new configuration file will overwrite an old one, <i>dispatch-conf</i>
+    will prompt the user for a decision about how to resolve the discrepancy.
+    Advantages of <i>dispatch-conf</i> include easy rollback (changes to config
+    files are stored either using patches or rcs) and the ability to
+    automatically update config files that the user has never modified or that
+    differ from the current version only in CVS cruft or white space.</p>
+<p class="Pp"><i>dispatch-conf</i> will check all directories in the
+    <i>CONFIG_PROTECT</i> variable. All config files found in
+    <i>CONFIG_PROTECT_MASK</i> will automatically be updated for you by
+    <i>dispatch-conf</i>. See <b>make.conf</b>(5) for more information.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="None."><a class="permalink" href="#None.">None.</a></dt>
+  <dd></dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="USAGE"><a class="permalink" href="#USAGE">USAGE</a></h1>
+<p class="Pp"><i>dispatch-conf</i> must be run as root, since the config files
+    to be replaced are generally owned by root. Before running
+    <i>dispatch-conf</i> for the first time the settings in
+    <b>/etc/dispatch-conf.conf</b> should be edited and the archive directory
+    specified in <b>/etc/dispatch-conf.conf</b> will need to be created. All
+    changes to config files will be saved in the archive directory either as
+    patches or using rcs, making restoration to an earlier version rather
+    simple.</p>
+<p class="Pp">When <i>dispatch-conf</i> finds a config file that has a new
+    update the user is provided with a menu of options for how to handle the
+    update:</p>
+<dl class="Bl-tag">
+  <dt id="u"><a class="permalink" href="#u"><b>u</b></a></dt>
+  <dd>Update (replace) the current config file with the new config file and
+      continue.</dd>
+  <dt id="z"><a class="permalink" href="#z"><b>z</b></a></dt>
+  <dd>Zap (delete) the new config file and continue.</dd>
+  <dt id="n"><a class="permalink" href="#n"><b>n</b></a></dt>
+  <dd>Skip to the next config file, leaving both the original config file and
+      any <i>CONFIG_PROTECT</i>ed files.</dd>
+  <dt id="e"><a class="permalink" href="#e"><b>e</b></a></dt>
+  <dd>Edit the new config file, using the editor defined in <i>EDITOR</i>.</dd>
+  <dt id="m"><a class="permalink" href="#m"><b>m</b></a></dt>
+  <dd>Interactively merge the current and new config files.</dd>
+  <dt id="l"><a class="permalink" href="#l"><b>l</b></a></dt>
+  <dd>Look at the differences between the pre-merged and merged config
+    files.</dd>
+  <dt id="t"><a class="permalink" href="#t"><b>t</b></a></dt>
+  <dd>Toggle between the merged and pre-merged config files (in terms of which
+      should be installed using the <b>u</b> command).</dd>
+  <dt id="h"><a class="permalink" href="#h"><b>h</b></a></dt>
+  <dd>Display a help screen.</dd>
+  <dt id="q"><a class="permalink" href="#q"><b>q</b></a></dt>
+  <dd>Quit <i>dispatch-conf</i>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILE_MODES"><a class="permalink" href="#FILE_MODES">FILE
+  MODES</a></h1>
+<p class="Pp"><b>WARNING:</b> When <b>/etc/dispatch-conf.conf</b> is configured
+    to use <b>rcs</b>(1), read and execute permissions of archived files may be
+    inherited from the first check in of a working file, as documented in the
+    <b>ci</b>(1) man page. This means that even if the permissions of the
+    working file have since changed, the older permissions of the first check in
+    may be inherited. As mentioned in the <b>ci</b>(1) man page, users can
+    control access to RCS files by setting the permissions of the directory
+    containing the files.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="CONF-UPDATE_HOOKS"><a class="permalink" href="#CONF-UPDATE_HOOKS">CONF-UPDATE
+  HOOKS</a></h1>
+<p class="Pp"><i>dispatch-conf</i> will run hooks in
+    <b>/etc/portage/conf-update.d</b>. The first argument of the hook is either
+    <i>pre-session</i>, <i>post-ression</i>, <i>pre-update</i>, or,
+    <i>post-update</i>. In case of *-update events, a second argument containing
+    the path of the configuration file is also provided.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report bugs via https://bugs.gentoo.org/</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Jeremy Wohl
+Karl Trygve Kalleberg &lt;karltk@gentoo.org&gt;
+Mike Frysinger &lt;vapier@gentoo.org&gt;
+Grant Goodyear &lt;g2boojum@gentoo.org&gt;</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<dl class="Bl-tag">
+  <dt><b>/etc/dispatch-conf.conf</b></dt>
+  <dd>Configuration settings for <i>dispatch-conf</i> are stored here.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>make.conf</b>(5), <b>ci</b>(1), <b>etc-update</b>(1),
+    <b>rcs</b>(1)</p>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Jan 2011</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

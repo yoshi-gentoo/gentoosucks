@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>ETC-UPDATE(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">ETC-UPDATE(1)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">ETC-UPDATE(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">etc-update - handle configuration file updates</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<p class="Pp"><b>etc-update</b> [<i>options</i>] [<i>--automode
+    &lt;mode&gt;</i>] [<i>paths to scan</i>]</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><i>etc-update</i> is supposed to be run after merging a new
+    package to see if there are updates to the configuration files. If a new
+    configuration file will override an old one, <i>etc-update</i> will prompt
+    the user for a decision.</p>
+<p class="Pp"><i>etc-update</i> will check all directories specified on the
+    command line. If no paths are given, then the <i>CONFIG_PROTECT</i> variable
+    will be used. All config files found in <i>CONFIG_PROTECT_MASK</i> will
+    automatically be updated for you by <i>etc-update</i>. See
+    <b>make.conf</b>(5) for more information.</p>
+<p class="Pp"><i>etc-update</i> respects the normal <i>PORTAGE_CONFIGROOT</i>
+    and <i>EROOT</i> variables for finding the aforementioned config protect
+    variables.</p>
+<p class="Pp">Multiple target distributions are supported, including
+    <i>portage</i>(5), <i>rpm</i>(1), <i>pacman</i>(1), and <i>dpkg</i>(1) based
+    systems. Detection of the target package management system is done by
+    inspecting <i>/etc/os-release</i>. <i>ETC_UPDATE_OS_FAMILY</i> can be used
+    to override this detection.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="d"><a class="permalink" href="#d"><b>-d</b>, <b>--debug</b></a></dt>
+  <dd>Run with shell tracing enabled.</dd>
+  <dt id="h"><a class="permalink" href="#h"><b>-h</b>, <b>--help</b></a></dt>
+  <dd>Surprisingly, show the help output.</dd>
+  <dt id="p"><a class="permalink" href="#p"><b>-p</b>, <b>--preen</b></a></dt>
+  <dd>Automerge trivial changes only and quit.</dd>
+  <dt id="v"><a class="permalink" href="#v"><b>-v</b>, <b>--verbose</b></a></dt>
+  <dd>Show settings and important decision info while running.</dd>
+  <dt id="automode"><a class="permalink" href="#automode"><b>--automode
+    &lt;mode&gt;</b></a></dt>
+  <dd>Select one of the automatic merge modes. Valid modes are: -3 -5 -7 -9. See
+      the <i>--help</i> text for more details.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report bugs via https://bugs.gentoo.org/</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Jochem Kossen and Leo Lipelis
+Karl Trygve Kalleberg &lt;karltk@gentoo.org&gt;
+Mike Frysinger &lt;vapier@gentoo.org&gt;</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<dl class="Bl-tag">
+  <dt><b>/etc/etc-update.conf</b></dt>
+  <dd>Configuration settings for <i>etc-update</i> are stored here.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>dispatch-conf</b>(1), <b>make.conf</b>(5)</p>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Mar 2012</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

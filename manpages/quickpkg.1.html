@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>QUICKPKG(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">QUICKPKG(1)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">QUICKPKG(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">quickpkg - creates portage packages</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<p class="Pp"><b>quickpkg [options] &lt;list of packages or
+  package-sets&gt;</b></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><i>quickpkg</i> can be utilized to quickly create a package for
+    portage by utilizing the files already on your filesystem. This package then
+    can be emerged on any system. To review syntax for emerging binary packages,
+    review <b>emerge</b>(1). The upside of this process is that you don't have
+    to wait for the package to unpack, configure, compile, and install before
+    you can have the package ready to go. The downside is that the package will
+    contain the files that exist on your filesystem even if they have modified
+    since they were first installed.
+  <br/>
+  The packages, after being created, will be placed in <b>PKGDIR</b>. This
+    variable is defined in <b>make.conf</b>(5) and defaults to
+    /var/cache/binpkgs.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt><b>&lt;list of packages or package-sets&gt;</b></dt>
+  <dd>Each package in the list can be of two forms. First you can give it the
+      full path to the installed entry in the virtual database. That is,
+      /var/db/pkg/&lt;CATEGORY&gt;/&lt;PKG-VERSION&gt;/. The second form is a
+      portage depend atom or a portage package set. The atom or set is of the
+      same form that you would give <b>emerge</b> if you wanted to emerge
+      something. See <b>ebuild</b>(5) for full definition.</dd>
+  <dt id="ignore"><a class="permalink" href="#ignore"><b>--ignore-default-opts</b></a></dt>
+  <dd>Causes the <i>QUICKPKG_DEFAULT_OPTS</i> environment variable to be
+      ignored.</dd>
+  <dt id="include"><a class="permalink" href="#include"><b>--include-config &lt;
+    y | n &gt;</b></a></dt>
+  <dd>Include all files protected by CONFIG_PROTECT (as a security precaution,
+      default is 'n').</dd>
+  <dt id="include~2"><a class="permalink" href="#include~2"><b>--include-unmodified-config
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Include files protected by CONFIG_PROTECT that have not been modified
+      since installation (as a security precaution, default is 'n').</dd>
+  <dt id="umask=UMASK"><a class="permalink" href="#umask=UMASK"><b>--umask=UMASK</b></a></dt>
+  <dd>The umask used during package creation (default is 0077).</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<p class="Pp"><b>quickpkg</b> /var/db/pkg/dev-python/pyogg-1.1
+  <br/>
+  <b>quickpkg</b> planeshift
+  <br/>
+  <b>quickpkg</b> =apache-1.3.27-r1
+  <br/>
+  <b>quickpkg</b> =net-www/apache-2*
+  <br/>
+  <b>quickpkg</b> @system</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report bugs via https://bugs.gentoo.org/</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Terry Chan (original author)
+Mike Frysinger &lt;vapier@gentoo.org&gt; (revamped version)</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<dl class="Bl-tag">
+  <dt><b>/etc/portage/make.conf</b></dt>
+  <dd>The <b>PKGDIR</b> variable is defined here.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>ebuild</b>(5), <b>make.conf</b>(5)</p>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Apr 2019</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

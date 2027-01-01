@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>GLSA-CHECK(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">GLSA-CHECK(1)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">GLSA-CHECK(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp"><b>glsa-check</b> - Tool to locally monitor and manage GLSAs</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<p class="Pp"><b>glsa-check</b> [options] [glsa-id | all | affected]</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><b>glsa-check</b> is used to locally monitor and manage Gentoo
+    Linux Security Advisories. In order for <b>glsa-check</b> to be effective,
+    it is required that a local repository exists containing GLSA metadata.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="l"><a class="permalink" href="#l"><b>-l</b>, <b>--list</b> List a
+    summary for the given GLSA(s) or set and whether they affect the
+    system.</a></dt>
+  <dd></dd>
+  <dt id="d"><a class="permalink" href="#d"><b>-d</b>, <b>--dump</b>,
+    <b>--print</b> Show all information about the GLSA(s) or set.</a></dt>
+  <dd></dd>
+  <dt id="t"><a class="permalink" href="#t"><b>-t</b>, <b>--test</b> Test if
+    this system is affected by the GLSA(s) or set and output the GLSA
+    ID(s).</a></dt>
+  <dd></dd>
+  <dt id="p"><a class="permalink" href="#p"><b>-p</b>, <b>--pretend</b> Show the
+    necessary steps to remediate the system.</a></dt>
+  <dd></dd>
+  <dt id="f"><a class="permalink" href="#f"><b>-f</b>, <b>--fix</b>
+    (experimental) Attempt to remediate the system based on the instructions
+    given in the GLSA(s) or set. This will only upgrade (when an upgrade path
+    exists) or remove packages.</a></dt>
+  <dd></dd>
+  <dt id="i"><a class="permalink" href="#i"><b>-i</b>, <b>--inject</b> Inject
+    the given GLSA(s) into the glsa_injected file.</a></dt>
+  <dd></dd>
+  <dt id="n"><a class="permalink" href="#n"><b>-n</b>, <b>--nocolor</b> Removes
+    color from output.</a></dt>
+  <dd></dd>
+  <dt id="h"><a class="permalink" href="#h"><b>-h</b>, <b>--help</b> Show this
+    help message.</a></dt>
+  <dd></dd>
+  <dt id="V"><a class="permalink" href="#V"><b>-V</b>, <b>--version</b> Show
+    information about <b>glsa-check</b>.</a></dt>
+  <dd></dd>
+  <dt id="v"><a class="permalink" href="#v"><b>-v</b>, <b>--verbose</b> Print
+    more messages.</a></dt>
+  <dd></dd>
+  <dt id="c"><a class="permalink" href="#c"><b>-c</b>, <b>--cve</b> Show CVE IDs
+    in listing mode.</a></dt>
+  <dd></dd>
+  <dt id="q"><a class="permalink" href="#q"><b>-q</b>, <b>--quiet</b> Be less
+    verbose and do not send empty mail.</a></dt>
+  <dd></dd>
+  <dt id="m"><a class="permalink" href="#m"><b>-m</b>, <b>--mail</b> Send a mail
+    with the given GLSAs to the administrator.</a></dt>
+  <dd></dd>
+  <dt id="r"><a class="permalink" href="#r"><b>-r</b>, <b>--reverse</b> List
+    GLSAs in reverse order</a></dt>
+  <dd></dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<p class="Pp"><b>glsa-check -t all</b> Test the system against all GLSAs in the
+    GLSA repository.</p>
+<dl class="Bl-tag">
+  <dt id="glsa"><a class="permalink" href="#glsa"><b>glsa-check -t 201801-01</b>
+    Test the system against the specific GLSA 201801-01.</a></dt>
+  <dd></dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXIT_VALUES"><a class="permalink" href="#EXIT_VALUES">EXIT
+  VALUES</a></h1>
+<dl class="Bl-tag">
+  <dt><b>0</b> Success</dt>
+  <dd></dd>
+  <dt><b>1</b> Syntax or usage error</dt>
+  <dd></dd>
+  <dt><b>2</b> Missing permissions, solution, etc</dt>
+  <dd></dd>
+  <dt><b>6</b> System is affected by some GLSAs</dt>
+  <dd></dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<p class="Pp"><b>/var/lib/portage/glsa_injected</b> List of GLSA ids that have
+    been injected and will never show up as &#x00B4;affected&#x00B4; on this
+    system. The file must contain one GLSA ID (e.g. &#x00B4;200804-02&#x00B4;)
+    per line.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="BUGS"><a class="permalink" href="#BUGS">BUGS</a></h1>
+<p class="Pp">All bugs should be reported to the Portage team via
+    https://bugs.gentoo.org</p>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">September 2019</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

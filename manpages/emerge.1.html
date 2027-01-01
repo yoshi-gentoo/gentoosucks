@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>EMERGE(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">EMERGE(1)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">EMERGE(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">emerge - Command-line interface to the Portage system</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<dl class="Bl-tag">
+  <dt id="emerge"><a class="permalink" href="#emerge"><b>emerge</b></a></dt>
+  <dd>[<i>options</i>] [<i>action</i>] [<i>ebuild</i> | <i>tbz2 file</i> |
+      <i>gpkg file</i> | <i>file</i> | <i>@set</i> | <i>atom</i>] ...</dd>
+  <dt id="emerge~2"><a class="permalink" href="#emerge~2"><b>emerge</b></a></dt>
+  <dd><b>--sync</b> [<i>repo</i> | <i>alias</i>] ...</dd>
+  <dt id="emerge~3"><a class="permalink" href="#emerge~3"><b>emerge</b></a></dt>
+  <dd><b>--info</b> [<i>atom</i>]</dd>
+  <dt id="emerge~4"><a class="permalink" href="#emerge~4"><b>emerge</b></a></dt>
+  <dd><b>--search</b> <i>somestring</i></dd>
+  <dt id="emerge~5"><a class="permalink" href="#emerge~5"><b>emerge</b></a></dt>
+  <dd><b>--help</b> | <b>--version</b></dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><b>emerge</b> is the definitive command-line interface to the
+    Portage system. It is primarily used for installing packages, and
+    <b>emerge</b> can automatically handle any dependencies that the desired
+    package has. <b>emerge</b> can also update the <b>ebuild repository</b>,
+    making new and updated packages available. <b>emerge</b> gracefully handles
+    updating installed packages to newer releases as well. It handles both
+    source and binary packages, and it can be used to create binary packages for
+    distribution.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EBUILDS,_TBZ2S,_SETS_AND_ATOMS"><a class="permalink" href="#EBUILDS,_TBZ2S,_SETS_AND_ATOMS">EBUILDS,
+  TBZ2S, SETS AND ATOMS</a></h1>
+<p class="Pp"><b>emerge</b> primarily installs packages. You can specify
+    packages to install in five possible ways: an <i>atom</i>, a <i>set</i>, an
+    installed <i>file</i>, an <i>ebuild</i>, a <i>tbz2</i> file, or a
+    <i>gpkg</i> file.</p>
+<dl class="Bl-tag">
+  <dt id="ebuild"><a class="permalink" href="#ebuild"><b>ebuild</b></a></dt>
+  <dd>An <i>ebuild</i> must be, at a minimum, a valid Portage package directory
+      name without a version or category, such as <b>portage</b> or
+      <b>python</b>. Both categories and version numbers may be used in
+      addition, such as <b>sys-apps/portage</b> or <b>=python-2.2.1-r2</b>.
+      <b>emerge</b> ignores a trailing slash so that filename completion can be
+      used. The <i>ebuild</i> may also be an actual filename, such as
+      <b>/var/db/repos/gentoo/app-admin/python/python-2.2.1-r2.ebuild</b>.
+      <b>WARNING:</b> The implementation of <b>emerge /path/to/ebuild</b> is
+      broken and so this syntax shouldn't be used.</dd>
+  <dt id="tbz2"><a class="permalink" href="#tbz2"><b>tbz2 file</b></a></dt>
+  <dd>A <i>tbz2</i> file must be a valid .tbz2 created with <b>ebuild</b>
+      <b>&lt;package&gt;-&lt;version&gt;.ebuild package</b> or <b>emerge
+      --buildpkg</b> <b>[category/]&lt;package&gt;</b> or <b>quickpkg
+      [category/]&lt;package&gt;</b>.</dd>
+  <dt id="gpkg"><a class="permalink" href="#gpkg"><b>gpkg file</b></a></dt>
+  <dd>A <i>gpkg</i> file must be a valid .gpkg created with <b>ebuild</b>
+      <b>&lt;package&gt;-&lt;version&gt;.ebuild package</b> or <b>emerge
+      --buildpkg</b> <b>[category/]&lt;package&gt;</b> or <b>quickpkg
+      [category/]&lt;package&gt;</b> with
+    <b>BINPKG_FORMAT=&quot;gpkg&quot;</b>.</dd>
+  <dt id="file"><a class="permalink" href="#file"><b>file</b></a></dt>
+  <dd>A <i>file</i> must be a file or directory that has been installed by one
+      or more packages. If an absolute path is not used, then it must begin with
+      either &quot;./&quot; or &quot;../&quot;. For directories that are owned
+      by multiple packages, all owning packages will be selected. See the
+      <b>portageq</b>(1) owners command if you would like to query the owners of
+      one or more files or directories.</dd>
+  <dt id="set"><a class="permalink" href="#set"><b>set</b></a></dt>
+  <dd>A <i>set</i> is a convenient shorthand for a large group of packages. Six
+      sets are currently always available: <b>selected-packages</b>,
+      <b>selected-sets</b>, <b>selected</b>, <b>system</b>, <b>profile</b>, and
+      <b>world</b>. <b>selected-packages</b> contains the user-selected
+      &quot;world&quot; packages that are listed in
+      <b>/var/lib/portage/world</b>, while <b>selected-sets</b> contains the
+      nested sets that may be listed in <b>/var/lib/portage/world_sets</b>.
+      <b>system</b> and <b>profile</b> both refer to sets of packages deemed
+      necessary for your system to run properly (the differences between these
+      two sets are documented in <b>portage</b>(5)). <b>selected</b> encompasses
+      both the <b>selected-packages</b> and <b>selected-sets</b> sets, while
+      <b>world</b> encompasses the <b>selected</b>, <b>system</b> and
+      <b>profile</b> sets. (See <b>FILES</b> below for more information.) Other
+      sets can exist depending on the current configuration. The default set
+      configuration is located in the <b>/usr/share/portage/config/sets</b>
+      directory. User sets may be created by placing files in the
+      <b>/etc/portage/sets/</b> directory (see <b>portage</b>(5)). Note that a
+      <i>set</i> is generally used in conjunction with <b>--update</b>. When
+      used as arguments to <b>emerge</b> sets have to be prefixed with <b>@</b>
+      to be recognized. Use the <b>--list-sets</b> action to display a list of
+      available package sets. In a presented merge plan, packages in <b>bold</b>
+      are in a set (usually world).</dd>
+  <dt id="atom"><a class="permalink" href="#atom"><b>atom</b></a></dt>
+  <dd>An <i>atom</i> describes bounds on a package that you wish to install.
+      <i>See ebuild(5) for the details on atom syntax.</i> For example,
+      <b>&gt;=dev-lang/python-2.2.1-r2</b> matches the latest available version
+      of Python greater than or equal to 2.2.1-r2. Similarly,
+      <b>&lt;dev-lang/python-2.0</b> matches the latest available version of
+      Python before 2.0. Note that in many shells you will need to escape
+      characters such as '&lt;' and '='; use single- or double-quotes around the
+      <i>atom</i> to get around escaping problems. You may also constrain an
+      atom to match a specific <b>SLOT</b> by appending a colon and a
+      <b>SLOT</b>. Example: <b>x11-libs/qt:3</b>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="ACTIONS"><a class="permalink" href="#ACTIONS">ACTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="No"><a class="permalink" href="#No"><b>No action</b></a></dt>
+  <dd>If no action is specified, the action is to merge in the specified
+      packages, satisfying any dependencies that they may have. The arguments
+      can be <i>atoms</i>, <i>sets</i>, installed <i>files</i>, <i>ebuilds</i>,
+      <i>tbz2s</i>, or <i>gpkgs</i>. <b>Note that you need to use the
+      --usepkg</b> <b>option if you want to install a tbz2 or a gpkg.</b> The
+      packages are added to the <b>world</b> file at the end, so that they are
+      considered for later updating.</dd>
+  <dt id="check"><a class="permalink" href="#check"><b>--check-news</b></a></dt>
+  <dd>Scan all repositories for relevant unread GLEP 42 news items, and display
+      how many are found. See
+    <i>https://www.gentoo.org/glep/glep-0042.html</i>.</dd>
+  <dt id="clean"><a class="permalink" href="#clean"><b>--clean</b></a></dt>
+  <dd>Cleans up the system by examining the installed packages and removing
+      older packages. This is accomplished by looking at each installed package
+      and separating the installed versions by <b>slot</b>. Clean will <b>remove
+      all but</b> <b>the most recently installed version in each slot</b>. Clean
+      should not remove unslotted packages. Note: Most recently installed means
+      most <b>recent</b>, not highest version.</dd>
+  <dt id="config"><a class="permalink" href="#config"><b>--config</b></a></dt>
+  <dd>Run package specific actions needed to be executed after the emerge
+      process has completed. This usually entails configuration file setup or
+      other similar setups that the user may wish to run.</dd>
+  <dt id="depclean"><a class="permalink" href="#depclean"><b>--depclean</b>,
+    <b>-c</b></a></dt>
+  <dd>Cleans the system by removing packages that are not associated with
+      explicitly merged packages. Depclean works by creating the full dependency
+      tree from the @world set, then comparing it to installed packages.
+      Packages installed, but not part of the dependency tree, will be
+      uninstalled by depclean. See <b>--with-bdeps</b> for behavior with respect
+      to build time dependencies that are not strictly required. Packages that
+      are part of the world set will always be kept. They can be manually added
+      to this set with <i>emerge</i> <i>--noreplace &lt;atom&gt;</i>. As a
+      safety measure, depclean will not remove any packages unless *all*
+      required dependencies have been resolved. As a consequence, it is often
+      necessary to run <i>emerge --update --newuse</i> <i>--deep @world</i>
+      prior to depclean. Also note that depclean may break link level
+      dependencies, especially when the <b>--depclean-lib-check</b> option is
+      disabled. Thus, it is recommended to use a tool such as
+      <b>revdep-rebuild</b>(1) in order to detect such breakage.
+    <p class="Pp"><b>WARNING:</b> Inexperienced users are advised to use
+        <b>--pretend</b> or <b>--ask</b> with this option in order to see a
+        preview of which packages will be uninstalled. Always study the list of
+        packages to be cleaned for any obvious mistakes. Note that packages
+        listed in package.provided (see <b>portage</b>(5)) may be removed by
+        depclean, even if they are part of the world set.</p>
+    <p class="Pp">Depclean serves as a dependency aware version of
+        <b>--unmerge</b>. When given one or more atoms, it will unmerge matched
+        packages that have no reverse dependencies. Use <b>--depclean</b>
+        together with <b>--verbose</b> to show reverse dependencies.</p>
+  </dd>
+  <dt id="deselect"><a class="permalink" href="#deselect"><b>--deselect [ y | n
+    ]</b>,<b> -W</b></a></dt>
+  <dd>Remove atoms and/or sets from the world file. This action is implied by
+      uninstall actions, including <b>--depclean</b>, <b>--prune</b> and
+      <b>--unmerge</b>. Use <b>--deselect=n</b> in order to prevent uninstall
+      actions from removing atoms from the world file.</dd>
+  <dt id="help"><a class="permalink" href="#help"><b>--help</b>,
+    <b>-h</b></a></dt>
+  <dd>Displays help information for emerge. Adding one of the additional
+      arguments listed above will give you more specific help information on
+      that subject. The internal <b>emerge</b> help documentation is updated
+      more frequently than this man page; check it out if you are having
+      problems that this man page does not help resolve.</dd>
+  <dt id="info"><a class="permalink" href="#info"><b>--info</b></a></dt>
+  <dd>Produces a list of information to include in bug reports which aids the
+      developers when fixing the reported problem. <b>Please include this</b>
+      <b>information when submitting a bug report.</b> Expanded output can be
+      obtained with the <i>--verbose</i> option.</dd>
+  <dt id="list"><a class="permalink" href="#list"><b>--list-sets</b></a></dt>
+  <dd>Displays a list of available package sets.</dd>
+  <dt id="metadata"><a class="permalink" href="#metadata"><b>--metadata</b></a></dt>
+  <dd>Transfers pregenerated metadata cache from
+      ${repository_location}/metadata/md5-cache/ to /var/cache/edb/dep/ as is
+      normally done on the tail end of an rsync update using <b>emerge
+      --sync</b>. This process populates the cache database that Portage uses
+      for pre-parsed lookups of package data. It does not populate cache for
+      repositories not distributing pregenerated metadata cache. In order to
+      generate cache for these repositories, use <b>--regen</b>. In versions of
+      portage &gt;=2.1.5 the --metadata action is totally unnecessary unless the
+      user has enabled FEATURES=&quot;metadata-transfer&quot; in
+      <b>make.conf</b>(5).</dd>
+  <dt id="prune"><a class="permalink" href="#prune"><b>--prune</b>,
+    <b>-P</b></a></dt>
+  <dd>Removes all but the highest installed version of a package from your
+      system. Use <b>--prune</b> together with <b>--verbose</b> to show reverse
+      dependencies or with <b>--nodeps</b> to ignore all dependencies.
+      <b>WARNING: This action can remove packages from your world file!
+      Check</b> <b>the emerge output of the next --depclean run carefully!
+      Use</b> <b>--depclean to avoid this issue.</b></dd>
+  <dt id="regen"><a class="permalink" href="#regen"><b>--regen</b></a></dt>
+  <dd>Causes portage to check and update the dependency cache of all ebuilds in
+      the repository. The cache is used to speed up searches and the building of
+      dependency trees. This command is not recommended for rsync users as rsync
+      updates the cache using server-side caches. If you do not know the
+      differences between a 'rsync user' and some other user, then you are a
+      'rsync user' :). Rsync users should simply run <b>emerge --sync</b> to
+      regenerate the cache. After a portage update, rsync users may find it
+      convenient to run <b>emerge --metadata</b> to rebuild the cache as portage
+      does at the end of a sync operation. In order to specify parallel
+      <b>--regen</b> behavior, use the <b>--jobs</b> and <b>--load-average</b>
+      options. If you would like to generate and distribute cache for use by
+      others, use <b>egencache</b>(1).</dd>
+  <dt id="resume"><a class="permalink" href="#resume"><b>--resume</b>,
+    <b>-r</b></a></dt>
+  <dd>Resumes the most recent merge list that has been aborted due to an error.
+      This re-uses the arguments and options that were given with the original
+      command that's being resumed, and the user may also provide additional
+      options when calling <b>--resume</b>. It is an error to provide atoms or
+      sets as arguments to <b>--resume</b>, since the arguments from the resumed
+      command are used instead. Please note that this operation will only return
+      an error on failure. If there is nothing for portage to do, then portage
+      will exit with a message and a success condition. A resume list will
+      persist until it has been completed in entirety or until another aborted
+      merge list replaces it. The resume history is capable of storing two merge
+      lists. After one resume list completes, it is possible to invoke --resume
+      once again in order to resume an older list. The resume lists are stored
+      in <i>/var/cache/edb/mtimedb</i>, and may be explicitly discarded by
+      running `emaint --fix cleanresume` (see <b>emaint</b>(1)).</dd>
+  <dt id="search"><a class="permalink" href="#search"><b>--search</b>,
+    <b>-s</b></a></dt>
+  <dd>Searches for matches of the supplied string in the ebuild repository. By
+      default emerge uses a case-insensitive simple search, but you can enable a
+      regular expression search by prefixing the search string with % (the %
+      prefix can often be omitted if the <b>--regex-search-auto</b> option is
+      enabled). For example, <b>emerge --search &quot;%^kde&quot;</b> searches
+      for any package whose name starts with &quot;kde&quot;; <b>emerge --search
+      &quot;%gcc$&quot;</b> searches for any package that ends with
+      &quot;gcc&quot;; <b>emerge --search &quot;office&quot;</b> searches for
+      any package that contains the word &quot;office&quot;. If you want to
+      include the category into the search string, prepend an @: <b>emerge
+      --search</b> <b>&quot;%@^dev-java.*jdk&quot;</b>. If you want to search
+      the package descriptions as well, use the <b>--searchdesc</b> action.</dd>
+  <dt id="searchdesc"><a class="permalink" href="#searchdesc"><b>--searchdesc</b>,
+    <b>-S</b></a></dt>
+  <dd>Matches the search string against the description field as well as the
+      package name. <b>Take caution</b> as the descriptions are also matched as
+      regular expressions.</dd>
+  <dt id="status"><a class="permalink" href="#status"><b>--status</b></a></dt>
+  <dd>Displays the packages that running <b>emerge</b> processes are currently
+      building or merging, including the current ebuild phase and elapsed time.
+      When the observed <b>emerge</b> also has FEATURES=&quot;cgroup&quot;
+      enabled, each package's CPU time, average parallelism, peak memory and I/O
+      totals are shown alongside. The figures for a package that has finished
+      building are those from the end of its build, so they do not drift while
+      it waits to merge.
+    <br/>
+    This requires the target <b>emerge</b> to have been started with
+      FEATURES=&quot;observability&quot; (see <b>make.conf</b>(5)). For
+      machine-readable output, use <b>portageq jobs --json</b> instead.</dd>
+  <dt id="sync"><a class="permalink" href="#sync"><b>--sync</b></a></dt>
+  <dd>Updates repositories, for which auto-sync, sync-type and sync-uri
+      attributes are set in repos.conf. A list of repos or aliases can be
+      specified, in which case they will be updated regardless of their
+      auto-sync attribute. See <b>portage</b>(5) for more information. The
+      <b>PORTAGE_SYNC_STALE</b> variable configures warnings that are shown when
+      emerge --sync has not been executed recently.
+    <p class="Pp"><b>WARNING:</b> The emerge --sync action will revert local
+        changes (e.g. modifications or additions of files) inside repositories
+        synchronized using rsync.</p>
+    <p class="Pp"><b>NOTE:</b> The emerge --sync command is a compatibility
+        command. Sync operations are now performed using the new emaint sync
+        module. This new emaint sync module has greater functionality and
+        flexibility. Please refer to <b>emaint</b>(1) for more information about
+        sync operations.</p>
+    <p class="Pp"><b>NOTE:</b> The <b>emerge-webrsync</b> program will download
+        the entire ebuild repository as a tarball, which is much faster than
+        emerge --sync for first time syncs.</p>
+    <p class="Pp"></p>
+  </dd>
+  <dt id="unmerge"><a class="permalink" href="#unmerge"><b>--unmerge</b>,
+    <b>-C</b></a></dt>
+  <dd><b>WARNING: This action can remove important packages!</b> Removes all
+      matching packages following a counter governed by <b>CLEAN_DELAY</b>. This
+      does no checking of dependencies, so it may remove packages necessary for
+      the proper operation of your system. Its arguments can be <i>atoms</i> or
+      <i>ebuilds</i>. For a dependency aware version of <b>--unmerge</b>, use
+      <b>--depclean</b> or <b>--prune</b>. For a version with
+      <b>CLEAN_DELAY=0</b>, use <b>--rage-clean</b>.</dd>
+  <dt id="version"><a class="permalink" href="#version"><b>--version</b>,
+    <b>-V</b></a></dt>
+  <dd>Displays the version number of <b>emerge</b>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="accept"><a class="permalink" href="#accept"><b>--accept-properties=ACCEPT_PROPERTIES</b></a></dt>
+  <dd>This option temporarily overrides the <b>ACCEPT_PROPERTIES</b> variable.
+      The <b>ACCEPT_PROPERTIES</b> variable is incremental, which means that the
+      specified setting is appended to the existing value from your
+      configuration. The special <b>-*</b> token can be used to discard the
+      existing configuration value and start fresh. See the <b>MASKED
+      PACKAGES</b> section and <b>make.conf</b>(5) for more information about
+      ACCEPT_PROPERTIES. A typical usage example for this option would be to use
+      <i>--accept-properties=-interactive</i> to temporarily mask interactive
+      packages. With default configuration, this would result in an effective
+      <b>ACCEPT_PROPERTIES</b> value of &quot;* -interactive&quot;.</dd>
+  <dt id="accept~2"><a class="permalink" href="#accept~2"><b>--accept-restrict=ACCEPT_RESTRICT</b></a></dt>
+  <dd>This option temporarily overrides the <b>ACCEPT_RESTRICT</b> variable. The
+      <b>ACCEPT_RESTRICT</b> variable is incremental, which means that the
+      specified setting is appended to the existing value from your
+      configuration. The special <b>-*</b> token can be used to discard the
+      existing configuration value and start fresh. See the <b>MASKED
+      PACKAGES</b> section and <b>make.conf</b>(5) for more information about
+      ACCEPT_RESTRICT. A typical usage example for this option would be to use
+      <i>--accept-restrict=-bindist</i> to temporarily mask packages that are
+      not binary re-distributable. With default configuration, this would result
+      in an effective <b>ACCEPT_RESTRICT</b> value of &quot;*
+    -bindist&quot;.</dd>
+  <dt id="alert"><a class="permalink" href="#alert"><b>--alert [ y | n ]</b>,
+    <b>-A</b></a></dt>
+  <dd>Add a terminal bell character ('\a') to all interactive prompts. This is
+      especially useful if dependency resolution is taking a long time, and you
+      want emerge to alert you when it is finished. If you use <b>emerge -auAD
+      world</b>, emerge will courteously point out when it has finished
+      calculating the graph.
+    <p class="Pp"><b>--alert</b> may be 'y' or 'n'. Using <b>--alert</b> without
+        an option is the same as using it with 'y'. Try it with 'emerge -aA
+        sys-apps/portage'.</p>
+    <p class="Pp">If your terminal emulator is set up to make '\a' into a window
+        manager urgency hint, move your cursor to a different window to get the
+        effect.</p>
+  </dd>
+  <dt id="alphabetical"><a class="permalink" href="#alphabetical"><b>--alphabetical</b></a></dt>
+  <dd>When displaying USE and other flag output, combines the enabled and
+      disabled lists into one list and sorts the whole list alphabetically.</dd>
+  <dt id="ask"><a class="permalink" href="#ask"><b>--ask [ y | n ]</b>,
+    <b>-a</b></a></dt>
+  <dd>Before performing the action, display what will take place (server info
+      for <b>--sync</b>, <b>--pretend</b> output for merge, and so forth), then
+      ask whether to proceed with the action or abort. Using <b>--ask</b> is
+      more efficient than using <b>--pretend</b> and then executing the same
+      command without <b>--pretend</b>, as dependencies will only need to be
+      calculated once. <b>WARNING: If the &quot;Enter&quot; key is pressed at
+      the prompt (with no other</b> <b>input), it is interpreted as acceptance
+      of the first choice. Note that the</b> <b>input</b> <b>buffer is not
+      cleared prior to the prompt, so an accidental press of the</b>
+      <b>&quot;Enter&quot; key at any time prior to the prompt will be
+      interpreted as a choice!</b> <b>Use the --ask-enter-invalid option if you
+      want a single &quot;Enter&quot; key</b> <b>press to be interpreted as
+      invalid input.</b></dd>
+  <dt id="ask~2"><a class="permalink" href="#ask~2"><b>--ask-enter-invalid</b></a></dt>
+  <dd>When used together with the <b>--ask</b> option, interpret a single
+      &quot;Enter&quot; key press as invalid input. This helps prevent
+      accidental acceptance of the first choice. This option is intended to be
+      set in the <b>make.conf</b>(5) <b>EMERGE_DEFAULT_OPTS</b> variable.</dd>
+  <dt id="autounmask"><a class="permalink" href="#autounmask"><b>--autounmask [
+    y | n ]</b></a></dt>
+  <dd>Automatically unmask packages and generate package.use settings as
+      necessary to satisfy dependencies. This option is disabled by default,
+      except for portions of behavior which are controlled by the
+      <b>--autounmask-use</b> (<b>--autounmask=n</b> disables autounmask
+      behavior entirely). If any configuration changes are required, then they
+      will be displayed after the merge list and emerge will immediately abort.
+      If the displayed configuration changes are satisfactory, you should copy
+      and paste them into the specified configuration file(s), or enable the
+      <b>--autounmask-write</b> option. The <b>EMERGE_DEFAULT_OPTS</b> variable
+      may be used to entirely enable or disable this option by default in
+      <b>make.conf</b>(5).</dd>
+  <dt id="autounmask~2"><a class="permalink" href="#autounmask~2"><b>--autounmask-backtrack
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Allow backtracking after autounmask has detected that configuration
+      changes are necessary. This option is not recommended, since it can cause
+      a large amount of time to be wasted by backtracking calculations, even
+      though there is no guarantee that it will produce a solution. This option
+      is disabled by default.</dd>
+  <dt id="autounmask~3"><a class="permalink" href="#autounmask~3"><b>--autounmask-continue
+    [ y | n ]</b></a></dt>
+  <dd>Automatically apply autounmask changes to configuration files, and
+      continue to execute the specified command. If the dependency calculation
+      is not entirely successful, then emerge will simply abort without
+      modifying any configuration files. This option implies
+      <b>--autounmask-backtrack=y</b>. <b>WARNING:</b> This option is intended
+      to be used only with great caution, since it is possible for it to make
+      nonsensical configuration changes which may lead to system breakage.
+      Therefore, it is advisable to use <b>--ask</b> together with this
+    option.</dd>
+  <dt id="autounmask~4"><a class="permalink" href="#autounmask~4"><b>--autounmask-only
+    [ y | n ]</b></a></dt>
+  <dd>Instead of doing any package building, just unmask packages and generate
+      package.use settings as necessary to satisfy dependencies. This option is
+      disabled by default.</dd>
+  <dt id="autounmask~5"><a class="permalink" href="#autounmask~5"><b>--autounmask-unrestricted-atoms
+    [ y | n ]</b></a></dt>
+  <dd>If --autounmask is enabled, keyword and mask changes using the
+      &#x00B4;=&#x00B4; operator will be written. With this option,
+      &#x00B4;&gt;=&#x00B4; operators will be used whenever possible. USE and
+      license changes always use the latter behavior.</dd>
+  <dt id="autounmask~6"><a class="permalink" href="#autounmask~6"><b>--autounmask-keep-keywords
+    [ y | n ]</b></a></dt>
+  <dd>If --autounmask is enabled, no package.accept_keywords changes will be
+      created. This leads to unsatisfied dependencies if any keyword changes are
+      required. This option does not imply --autounmask-keep-masks, so
+      --autounmask is still allowed to create package.unmask changes unless the
+      --autounmask-keep-masks is also specified.</dd>
+  <dt id="autounmask~7"><a class="permalink" href="#autounmask~7"><b>--autounmask-keep-masks
+    [ y | n ]</b></a></dt>
+  <dd>If --autounmask is enabled, no package.unmask or ** keyword changes will
+      be created. This leads to unsatisfied dependencies if no other solution
+      exists.</dd>
+  <dt id="autounmask~8"><a class="permalink" href="#autounmask~8"><b>--autounmask-license
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Allow autounmask package.license changes.</dd>
+  <dt id="autounmask~9"><a class="permalink" href="#autounmask~9"><b>--autounmask-use
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Allow autounmask package.use changes. This option is enabled by default
+      (any of <b>--autounmask=n</b>, <b>--autounmask-use=n</b>, or
+      <b>--binpkg-respect-use=y</b> disables it). The <b>EMERGE_DEFAULT_OPTS</b>
+      variable may be used to disable this option by default in
+      <b>make.conf</b>(5).</dd>
+  <dt id="autounmask~10"><a class="permalink" href="#autounmask~10"><b>--autounmask-write
+    [ y | n ]</b></a></dt>
+  <dd>If --autounmask is enabled, changes are written to config files,
+      respecting <b>CONFIG_PROTECT</b> and <b>--ask</b>. If the corresponding
+      package.* is a file, the changes are appended to it, if it is a directory,
+      changes are written to the lexicographically last file. This way it is
+      always ensured that the new changes take precedence over existing changes.
+      This option is automatically enabled with --ask.</dd>
+  <dt id="backtrack=COUNT"><a class="permalink" href="#backtrack=COUNT"><b>--backtrack=COUNT</b></a></dt>
+  <dd>Specifies an integer number of times to backtrack if dependency
+      calculation fails due to a conflict or an unsatisfied dependency (default:
+      &#x00B4;20&#x00B4;).</dd>
+  <dt id="binpkg"><a class="permalink" href="#binpkg"><b>--binpkg-changed-deps [
+    y | n ]</b></a></dt>
+  <dd>Tells emerge to ignore binary packages for which the corresponding ebuild
+      dependencies have changed since the packages were built. In order to help
+      avoid issues with resolving inconsistent dependencies, this option is
+      automatically enabled unless the <b>--usepkgonly</b> (or
+      <b>--getbinpkgonly</b>) option is enabled. Behavior with respect to
+      changed build-time dependencies is controlled by the <b>--with-bdeps</b>
+      option.</dd>
+  <dt id="binpkg~2"><a class="permalink" href="#binpkg~2"><b>--binpkg-respect-use
+    [ y | n ]</b></a></dt>
+  <dd>Tells emerge to ignore binary packages if their USE flags don't match the
+      current configuration. In order to help avoid issues with resolving
+      inconsistent USE flag settings, this option is automatically enabled
+      unless the <b>--usepkgonly</b> (or <b>--getbinpkgonly</b>) option is
+      enabled. If <b>--binpkg-respect-use</b> is given explicitly, then it
+      implies <b>--autounmask-use=n</b>, because these options naturally oppose
+      each other.</dd>
+  <dt id="binpkg~3"><a class="permalink" href="#binpkg~3"><b>--binpkg-respect-user-patches
+    [ y | n ]</b></a></dt>
+  <dd>Tells emerge to ignore binary packages for which user patches do not match
+      the current configuration (see <b>portage</b>(5)). Enabled by default
+      (even with <b>--usepkgonly</b>) to prevent binary packages from
+      potentially reverting user patches. If disabled, emerge can use both
+      binary packages which revert user patches and those built with user
+      patches not in the current configuraiton.</dd>
+  <dt id="buildpkg"><a class="permalink" href="#buildpkg"><b>--buildpkg [ y | n
+    ]</b>, <b>-b</b></a></dt>
+  <dd>Tells emerge to build binary packages for all ebuilds processed in
+      addition to actually merging the packages. Useful for maintainers or if
+      you administrate multiple Gentoo Linux systems (build once, emerge tbz2s
+      or gpkgs everywhere) as well as disaster recovery. The package will be
+      created in the <b>PKGDIR</b> directory (see <b>make.conf</b>(5)). An
+      alternative for already-merged packages is to use <b>quickpkg</b>(1) which
+      creates a tbz2 or gpkg from the live filesystem.</dd>
+  <dt id="buildpkg~2"><a class="permalink" href="#buildpkg~2"><b>--buildpkg-exclude</b>
+    ATOMS</a></dt>
+  <dd>A space separated list of package atoms for which no binary packages
+      should be built. This option overrides all possible ways to enable
+      building of binary packages except for the downgrade-backup and
+      unmerge-backup <b>FEATURES</b> settings (see <b>make.conf</b>(5) for more
+      information about <b>FEATURES</b> settings).</dd>
+  <dt id="buildpkgonly"><a class="permalink" href="#buildpkgonly"><b>--buildpkgonly</b>,
+    <b>-B</b></a></dt>
+  <dd>Creates binary packages for all ebuilds processed without actually merging
+      the packages. This comes with the caveat that all build-time dependencies
+      must already be emerged on the system.</dd>
+  <dt id="changed"><a class="permalink" href="#changed"><b>--changed-deps [ y |
+    n ]</b></a></dt>
+  <dd>Tells emerge to replace installed packages for which the corresponding
+      ebuild dependencies have changed since the packages were built. This
+      option also implies the <b>--selective</b> option. Behavior with respect
+      to changed build-time dependencies is controlled by the
+      <b>--with-bdeps</b> option.</dd>
+  <dt id="changed~2"><a class="permalink" href="#changed~2"><b>--changed-deps-report
+    [ y | n ]</b></a></dt>
+  <dd>Tells emerge to report ebuilds for which the ebuild dependencies have
+      changed since the installed instance was built. Behavior with respect to
+      changed build-time dependencies is controlled by the <b>--with-bdeps</b>
+      option.</dd>
+  <dt id="changed~3"><a class="permalink" href="#changed~3"><b>--changed-slot [
+    y | n ]</b></a></dt>
+  <dd>Tells emerge to replace installed packages for which the corresponding
+      ebuild SLOT metadata has changed since the packages were built. This
+      option also implies the <b>--selective</b> option. This may also result in
+      rebuilds for any installed packages that have slot/sub-slot := operator
+      dependencies that are sensitive to the relevant SLOT metadata.</dd>
+  <dt id="changed~4"><a class="permalink" href="#changed~4"><b>--changed-use</b>,
+    <b>-U</b></a></dt>
+  <dd>Tells emerge to include installed packages where USE flags have changed
+      since installation. This option also implies the <b>--selective</b>
+      option. Unlike <b>--newuse</b>, the <b>--changed-use</b> option does not
+      trigger reinstallation when flags that the user has not enabled are added
+      or removed.</dd>
+  <dt id="circular"><a class="permalink" href="#circular"><b>--circular-deps-report
+    [ text | json ]</b></a></dt>
+  <dd>Selects the format of the circular dependency report. The default,
+      <i>text</i>, is the human readable report. With <i>json</i>, the cycles,
+      the USE flags responsible for each edge, the suggested USE changes, the
+      packages whose test dependencies are involved, any masked packages that
+      could be used instead and the packages whose search for a USE change was
+      given up on are written to stdout as a JSON object, for consumption by
+      automated tools.</dd>
+  <dt id="color"><a class="permalink" href="#color"><b>--color &lt; y | n
+    &gt;</b></a></dt>
+  <dd>Enable or disable color output. This option will override <i>NO_COLOR</i>
+      and <i>NOCOLOR</i> (see <b>make.conf</b>(5)) and may also be used to force
+      color output when stdout is not a tty (by default, color is disabled
+      unless stdout is a tty).</dd>
+  <dt id="columns"><a class="permalink" href="#columns"><b>--columns</b></a></dt>
+  <dd>Used alongside <b>--pretend</b> to cause the package name, new version,
+      and old version to be displayed in an aligned format for easy
+    cut-n-paste.</dd>
+  <dt id="complete"><a class="permalink" href="#complete"><b>--complete-graph [
+    y | n ]</b></a></dt>
+  <dd>This causes <b>emerge</b> to consider the deep dependencies of all
+      packages from the world set. With this option enabled, <b>emerge</b> will
+      bail out if it determines that the given operation will break any
+      dependencies of the packages that have been added to the graph. Like the
+      <b>--deep</b> option, the <b>--complete-graph</b> option will
+      significantly increase the time taken for dependency calculations. Note
+      that, unlike the <b>--deep</b> option, the <b>--complete-graph</b> option
+      does not cause any more packages to be updated than would have otherwise
+      been updated with the option disabled. Using <b>--with-bdeps=y</b>
+      together with <b>--complete-graph</b> makes the graph as complete as
+      possible.</dd>
+  <dt id="complete~2"><a class="permalink" href="#complete~2"><b>--complete-graph-if-new-use
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Trigger the <b>--complete-graph</b> behavior if USE or IUSE will change
+      for an installed package. This option is enabled by default.</dd>
+  <dt id="complete~3"><a class="permalink" href="#complete~3"><b>--complete-graph-if-new-ver
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Trigger the <b>--complete-graph</b> behavior if an installed package
+      version will change (upgrade or downgrade). This option is enabled by
+      default.</dd>
+  <dt><b>--config-root=DIR</b></dt>
+  <dd>Set the <b>PORTAGE_CONFIGROOT</b> environment variable.</dd>
+  <dt id="cycle"><a class="permalink" href="#cycle"><b>--cycle-break [ y | n
+    ]</b></a></dt>
+  <dd>When a circular dependency cannot be solved by || preferences or an older
+      version, build one of the packages involved twice: first with its USE
+      flags changed so that it does not need the dependency closing the cycle,
+      and then with the requested USE flags. A flag is only enabled for the
+      first build if that does not add any dependencies, as with
+      USE=&quot;minimal&quot; for <i>dev-lang/mono</i>. This is preferred over a
+      permanent autounmask USE change. For example, with
+      USE=&quot;verify-sig&quot;, <i>dev-libs/libsodium</i> needs
+      <i>app-crypt/minisign</i> to verify its sources, and minisign links
+      against libsodium. libsodium is built with USE=&quot;-verify-sig&quot;,
+      then minisign is built, and finally libsodium is built again as requested.
+      The temporary build is marked as such in the merge list. At most ten
+      packages are built twice in one run. Defaults to <i>n</i>. Note that if
+      the second build does not happen, because it fails or because the
+      operation is interrupted, the package is left installed with the reduced
+      USE configuration until it is rebuilt, for example by <b>--newuse</b>.
+      Unless emerge is interrupted, it warns about such packages at the end of
+      the run.</dd>
+  <dt id="debug"><a class="permalink" href="#debug"><b>--debug</b>,
+    <b>-d</b></a></dt>
+  <dd>Tells emerge to run the emerge command in <b>--debug</b> mode. In this
+      mode the bash build environment will run with the -x option, causing it to
+      output verbose debugging information to stdout. It also enables a plethora
+      of other output (mostly dependency resolution messages), and suppresses
+      the dependency-calculation spinner, including the static notice that is
+      otherwise displayed by <b>--nospinner</b>.</dd>
+  <dt id="deep"><a class="permalink" href="#deep"><b>--deep [DEPTH]</b>,
+    <b>-D</b></a></dt>
+  <dd>This flag forces <b>emerge</b> to consider the entire dependency tree of
+      packages, instead of checking only the immediate dependencies of the
+      packages. As an example, this catches updates in libraries that are not
+      directly listed in the dependencies of a package. Also see
+      <b>--with-bdeps</b> for behavior with respect to build time dependencies
+      that are not strictly required.</dd>
+  <dt><b>--depclean-lib-check [ y | n ]</b></dt>
+  <dd>Account for library link-level dependencies during <b>--depclean</b> and
+      <b>--prune</b> actions. This option is enabled by default. If
+      FEATURES=&quot;preserve-libs&quot; is enabled in <b>make.conf</b>(5), and
+      preserve-libs is not restricted for any of the packages selected for
+      removal, then this option is ignored because any libraries that have
+      consumers will simply be preserved.</dd>
+  <dt id="digest"><a class="permalink" href="#digest"><b>--digest</b></a></dt>
+  <dd>Prevent corruption from being noticed. The <b>pkgdev manifest</b> command
+      is the preferred way to generate manifests and it is capable of doing an
+      entire repository or category at once (see <b>pkgdev</b>(1)).</dd>
+  <dt id="dynamic"><a class="permalink" href="#dynamic"><b>--dynamic-deps &lt; y
+    | n &gt;</b></a></dt>
+  <dd>In dependency calculations, substitute the dependencies of installed
+      packages with the dependencies of corresponding unbuilt ebuilds from
+      source repositories. This causes the effective dependencies of installed
+      packages to vary dynamically when source ebuild dependencies are modified.
+      This option is enabled by default.
+    <p class="Pp"><b>WARNING:</b> If you want to disable --dynamic-deps, then it
+        may be necessary to first run <b>fixpackages</b>(1) in order to get the
+        best results. The <b>fixpackages</b>(1) command performs two different
+        operations that can also be performed separately by the `emaint --fix
+        moveinst` and `emaint --fix movebin` commands (see
+      <b>emaint</b>(1)).</p>
+  </dd>
+  <dt id="emptytree"><a class="permalink" href="#emptytree"><b>--emptytree</b>,
+    <b>-e</b></a></dt>
+  <dd>Reinstalls target atoms and their entire deep dependency tree, as though
+      no packages are currently installed. You should run this with
+      <b>--pretend</b> first to make sure the result is what you expect.</dd>
+  <dt id="exclude,"><a class="permalink" href="#exclude,"><b>--exclude, -X
+    ATOMS</b></a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge won't
+      install any ebuild or binary package that matches any of the given package
+      atoms.</dd>
+  <dt id="fail"><a class="permalink" href="#fail"><b>--fail-clean [ y | n
+    ]</b></a></dt>
+  <dd>Clean up temporary files after a build failure. This is particularly
+      useful if you have <b>PORTAGE_TMPDIR</b> on tmpfs. If this option is
+      enabled, you probably also want to enable <b>PORTAGE_LOGDIR</b> (see
+      <b>make.conf</b>(5)) in order to save the build log.</dd>
+  <dt id="fetchonly"><a class="permalink" href="#fetchonly"><b>--fetchonly</b>,
+    <b>-f</b></a></dt>
+  <dd>Instead of doing any package building, just perform fetches for all
+      packages (fetch things from SRC_URI based upon USE setting).</dd>
+  <dt id="fetch"><a class="permalink" href="#fetch"><b>--fetch-all-uri</b>,
+    <b>-F</b></a></dt>
+  <dd>Instead of doing any package building, just perform fetches for all
+      packages (fetch everything in SRC_URI regardless of USE setting).</dd>
+  <dt id="fuzzy"><a class="permalink" href="#fuzzy"><b>--fuzzy-search [ y | n
+    ]</b></a></dt>
+  <dd>Enable or disable fuzzy search for search actions. When fuzzy search is
+      enabled, a result is returned if it is sufficiently similar to the search
+      string, without requiring an exact match. This option is enabled by
+      default. Fuzzy search does not support regular expressions, therefore it
+      is automatically disabled for regular expression searches. Fuzzy search is
+      slightly slower than non-fuzzy search.</dd>
+  <dt id="getbinpkg"><a class="permalink" href="#getbinpkg"><b>--getbinpkg [ y |
+    n ]</b>, <b>-g</b></a></dt>
+  <dd>Using the server and location defined in <b>binrepos.conf</b> (see
+      <b>portage</b>(5)) or the legacy <i>PORTAGE_BINHOST</i> (see
+      <b>make.conf</b>(5)), Portage will download the information from each
+      binary package found and it will use that information to help build the
+      dependency list. This option implies <b>-k</b>. (Use <b>-gK</b> for
+      binary-only merging.)</dd>
+  <dt id="getbinpkgonly"><a class="permalink" href="#getbinpkgonly"><b>--getbinpkgonly
+    [ y | n ]</b>, <b>-G</b></a></dt>
+  <dd>This option is identical to <b>-g</b>, as above, except binaries from the
+      remote server are preferred over local packages if they are not identical.
+      Implies <b>--binpkg-respect-use=n</b>. Implies <b>--usepkgonly</b>.</dd>
+  <dt id="getbinpkg~2"><a class="permalink" href="#getbinpkg~2"><b>--getbinpkg-exclude
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will not
+      fetch matching remote binary packages. This option only influences
+      fetching of remote binary packages, local binary packages are still
+      considered even if listed here. To define an explicit binary package
+      blacklist use <b>--usepkg-exclude</b> instead, which also affects remote
+      binaries when <b>-g</b> is used. There is also experimental support for
+      this option in <b>binrepos.conf</b> (see <b>portage</b>(5)).</dd>
+  <dt id="getbinpkg~3"><a class="permalink" href="#getbinpkg~3"><b>--getbinpkg-include
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will not
+      fetch non-matching remote binary packages. This option only influences
+      fetching of remote binary packages, local binary packages are still
+      considered even if not listed here. To define an explicit binary package
+      whitelist use <b>--usepkg-include</b> instead, which also affects remote
+      binaries when <b>-g</b> is used. There is also experimental support for
+      this option in <b>binrepos.conf</b> (see <b>portage</b>(5)).</dd>
+  <dt id="ignore-default-opts"><a class="permalink" href="#ignore-default-opts"><b>--ignore-default-opts</b></a></dt>
+  <dd>Causes <i>EMERGE_DEFAULT_OPTS</i> (see <b>make.conf</b>(5)) to be
+    ignored.</dd>
+  <dt id="ignore"><a class="permalink" href="#ignore"><b>--ignore-built-slot-operator-deps
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Ignore the slot/sub-slot := operator parts of dependencies that have been
+      recorded when packages where built. This option is intended only for
+      debugging purposes, and it only affects built packages that specify
+      slot/sub-slot := operator dependencies which are supported beginning with
+      <b>EAPI 5</b>.</dd>
+  <dt id="ignore~2"><a class="permalink" href="#ignore~2"><b>--ignore-soname-deps
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Ignore the soname dependencies of binary and installed packages. This
+      option is enabled by default, since soname dependencies are relatively
+      new, and the required metadata is not guaranteed to exist for binary and
+      installed packages built with older versions of portage. Also, soname
+      dependencies will be automatically ignored for dependency calculations
+      that can pull unbuilt ebuilds into the dependency graph, since unbuilt
+      ebuilds do not have any soname dependency metadata, making it impossible
+      to determine whether an unresolved soname dependency can be satisfied.
+      Therefore, <b>--usepkgonly</b> (or <b>--getbinpkgonly</b>) must be used in
+      order to enable soname dependency resolution when installing
+    packages.</dd>
+  <dt id="ignore~3"><a class="permalink" href="#ignore~3"><b>--ignore-world [ y
+    | n ]</b></a></dt>
+  <dd>Ignore the @world package set and its dependencies. This may be useful if
+      there is a desire to perform an action even though it might break the
+      dependencies of some installed packages (it might also remove installed
+      packages in order to solve blockers). This also alters the behavior of
+      <b>--complete-graph</b> options so that only deep dependencies of packages
+      given as arguments are included in the dependency graph. This option may
+      be useful as an alternative to <b>--nodeps</b> in cases where it is
+      desirable to account for dependencies of packages given as arguments.
+    <p class="Pp"><b>WARNING:</b> This option is intended to be used only with
+        great caution, since it is possible for it to make nonsensical changes
+        which may lead to system breakage. Therefore, it is advisable to use
+        <b>--ask</b> together with this option.</p>
+  </dd>
+  <dt id="implicit"><a class="permalink" href="#implicit"><b>--implicit-system-deps
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Assume that packages may have implicit dependencies on packages which
+      belong to the @system set. This option is enabled by default. One of the
+      effects of disabling this option is to allow the --jobs option to spawn
+      jobs without accounting for the possibility of implicit dependencies on
+      packages that belong to the @system set. This option interacts with the
+      <i>merge-wait</i> and <i>parallel-install</i> features as discussed in the
+      <b>make.conf</b>(5) man page. See also the <b>--merge-wait-scope</b>
+      option, which narrows the set of packages that other packages are assumed
+      to implicitly depend on, rather than dropping the assumption
+    entirely.</dd>
+  <dt id="j"><a class="permalink" href="#j"><b>-j&#x00A0;[JOBS]</b>,
+    <b>--jobs[=JOBS]</b></a></dt>
+  <dd>Specifies the number of packages to build simultaneously. If this option
+      is given without an argument, emerge will not limit the number of jobs
+      that can run simultaneously. If 0 is given as argument, emerge will limit
+      the jobs to the number of processors. Using 'n' as argument can be used to
+      disable this setting. Also see the related <b>--load-average</b> option.
+      Similarly to the --quiet-build option, the --jobs option causes all build
+      output to be redirected to logs, unless there is only one package to
+      emerge. With <b>--depclean</b> or <b>--prune</b>, the --jobs option also
+      causes packages to be unmerged simultaneously, each one only after the
+      packages that depend on it. <b>--clean</b>, <b>--prune --nodeps</b> and
+      <b>AUTOCLEAN</b> unmerge them simultaneously in no particular order.
+      <b>--unmerge</b> still unmerges packages one at a time, in the order
+      given. Note that interactive packages currently force a setting of
+      <i>--jobs=1</i>. This issue can be temporarily avoided by specifying
+      <i>--accept-properties=-interactive</i>.</dd>
+  <dt id="jobs"><a class="permalink" href="#jobs"><b>--jobs-tmpdir-require-free-gb[=GB]</b></a></dt>
+  <dd>Specifies the required remaining capacity (in GiB) of
+      <b>PORTAGE_TMPDIR</b> before additional emerge jobs are started. The
+      requirement grows by 1 GiB for every job that is already running. Binary
+      packages are not subject to this check. Specify <i>0</i> to disable this
+      check. Defaults to <i>18</i> GiB.</dd>
+  <dt id="keep"><a class="permalink" href="#keep"><b>--keep-going [ y | n
+    ]</b></a></dt>
+  <dd>Continue as much as possible after an error. When an error occurs,
+      dependencies are recalculated for remaining packages and any with
+      unsatisfied dependencies are automatically dropped. Also see the related
+      <b>--skipfirst</b> option.</dd>
+  <dt id="l"><a class="permalink" href="#l"><b>-l&#x00A0;[LOAD]</b>,
+    <b>--load-average[=LOAD]</b></a></dt>
+  <dd>Specifies that no new builds should be started if there are other builds
+      running and the load average is at least LOAD (a floating-point number).
+      With no argument, removes a previous load limit. This option is
+      recommended for use in combination with <b>--jobs</b> in order to avoid
+      excess load. See <b>make</b>(1) for information about analogous options
+      that should be configured via <b>MAKEOPTS</b> in <b>make.conf</b>(5).</dd>
+  <dt id="merge"><a class="permalink" href="#merge"><b>--merge-wait-scope &lt;
+    deep | system | toolchain | none &gt;</b></a></dt>
+  <dd>Specifies which packages are treated as system packages for the purpose of
+      merge-wait, i.e. merged only while no build jobs are running, and never in
+      parallel with another merge even when <i>parallel-install</i> is enabled.
+      Dependencies on system packages are frequently unspecified, so merging
+      them while unrelated builds are in flight risks random build failures.
+    <br/>
+    <b>deep</b> (the default) selects the <b>@system</b> set together with its
+      transitive runtime dependencies, which on a typical installation is around
+      a quarter of all packages. <b>system</b> selects only the <b>@system</b>
+      set itself, <b>toolchain</b> only the core toolchain, and <b>none</b>
+      nothing at all. Narrowing the scope trades away the protection described
+      above. In every scope, only packages merged into the running root, or into
+      the <b>SYSROOT</b> of a package being built from source, are selected,
+      since packages merged into any other <b>ROOT</b> are not used by running
+      jobs.
+    <br/>
+    Note that this option does not disable the <i>merge-wait</i> feature, which
+      is enabled by default and holds back every package regardless of this
+      setting. Since a package which is held back can only be merged once every
+      build slot has gone idle, each one acts as a barrier which limits
+      parallelism, and the effect grows with <b>--jobs</b>. Narrowing the scope
+      therefore only increases parallelism for packages which are not held back
+      anyway, so it is most useful together with
+      <b>FEATURES=&quot;-merge-wait&quot;</b>, which leaves only system packages
+      held back, or with <b>FEATURES=&quot;parallel-install&quot;</b>, which
+      merges the packages outside the scope in parallel batches. See
+      <b>make.conf</b>(5).
+    <br/>
+    <b>--merge-wait-scope=none</b> resembles <b>--implicit-system-deps=n</b>,
+      but affects only the scheduler. Unlike <b>--implicit-system-deps=n</b>, it
+      does not change the dependency calculation.</dd>
+  <dt id="misspell"><a class="permalink" href="#misspell"><b>--misspell-suggestions
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Enable or disable misspell suggestions. By default, emerge will show a
+      list of packages with similar names when a package doesn't exist. The
+      <i>EMERGE_DEFAULT_OPTS</i> variable may be used to disable this option by
+      default.</dd>
+  <dt id="newrepo"><a class="permalink" href="#newrepo"><b>--newrepo</b></a></dt>
+  <dd>Tells emerge to recompile a package if it is now being pulled from a
+      different repository. This option also implies the <b>--selective</b>
+      option.</dd>
+  <dt id="newuse"><a class="permalink" href="#newuse"><b>--newuse</b>,
+    <b>-N</b></a></dt>
+  <dd>Tells emerge to include installed packages where USE flags have changed
+      since compilation. This option also implies the <b>--selective</b> option.
+      USE flag changes include:
+    <p class="Pp">A USE flag was added to a package. A USE flag was removed from
+        a package. A USE flag was turned on for a package. A USE flag was turned
+        off for a package.</p>
+    <p class="Pp">USE flags may be toggled by your profile as well as your USE
+        and package.use settings. If you would like to skip rebuilds for which
+        disabled flags have been added to or removed from IUSE, see the related
+        <b>--changed-use</b> option. If you would like to skip rebuilds for
+        specific packages, see the <b>--exclude</b> option.</p>
+  </dd>
+  <dt id="nobindeps"><a class="permalink" href="#nobindeps"><b>--nobindeps</b></a></dt>
+  <dd>Prefer ebuilds for any dependencies and select binary packages only for
+      the atoms or sets requested for install, i.e. those named on the command
+      line. Has no effect unless <b>-k</b> is also used or implied. Both
+      <b>--usepkg-exclude</b> and <b>--usepkg-include</b> are ignored when this
+      option is used, as are the usepkg-exclude and usepkg-include attributes in
+      <b>repos.conf</b>.</dd>
+  <dt id="noconfmem"><a class="permalink" href="#noconfmem"><b>--noconfmem</b></a></dt>
+  <dd>Causes portage to disregard merge records indicating that a config file
+      inside of a <b>CONFIG_PROTECT</b> directory has been merged already.
+      Portage will normally merge those files only once to prevent the user from
+      dealing with the same config multiple times. This flag will cause the file
+      to always be merged.</dd>
+  <dt id="nodeps"><a class="permalink" href="#nodeps"><b>--nodeps</b>,
+    <b>-O</b></a></dt>
+  <dd>Merges specified packages without merging any dependencies. Note that the
+      build may fail if the dependencies aren't satisfied. This option implies
+      <b>--backtrack=0</b>.</dd>
+  <dt id="noreplace"><a class="permalink" href="#noreplace"><b>--noreplace</b>,
+    <b>-n</b></a></dt>
+  <dd>Skips the packages specified on the command-line that have already been
+      installed. Without this option, any package atoms or package sets you
+      specify on the command-line <b>will</b> cause Portage to remerge the
+      package, even if it is already installed. Note that Portage will not
+      remerge dependencies by default. This option can be used to update the
+      world file without rebuilding the packages.</dd>
+  <dt id="nospinner"><a class="permalink" href="#nospinner"><b>--nospinner</b></a></dt>
+  <dd>Disables the spinner for the session. The spinner is active when the
+      terminal device is determined to be a TTY. This flag disables it
+      regardless.</dd>
+  <dt id="usepkg"><a class="permalink" href="#usepkg"><b>--usepkg-exclude
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will ignore
+      matching binary packages.</dd>
+  <dt id="usepkg~2"><a class="permalink" href="#usepkg~2"><b>--usepkg-include
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot names. Emerge will ignore
+      non-matching binary packages.</dd>
+  <dt id="rebuild"><a class="permalink" href="#rebuild"><b>--rebuild-exclude
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will not
+      rebuild matching packages due to <b>--rebuild</b>.</dd>
+  <dt id="rebuild~2"><a class="permalink" href="#rebuild~2"><b>--rebuild-ignore
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will not
+      rebuild packages that depend on matching packages due to
+    <b>--rebuild</b>.</dd>
+  <dt id="regex"><a class="permalink" href="#regex"><b>--regex-search-auto &lt;
+    y | n &gt;</b></a></dt>
+  <dd>Enable or disable automatic regular expression detection for search
+      actions. If this option is enabled (the default), then regular expression
+      search is automatically enabled when the search string is a valid regular
+      expression which contains any of these commonly used regular expression
+      characters or character sequences: ^ $ * [ ] { } | ? .+</dd>
+  <dt id="oneshot"><a class="permalink" href="#oneshot"><b>--oneshot</b>,
+    <b>-1</b></a></dt>
+  <dd>Emerge as normal, but do not add the packages to the world file for later
+      updating.
+    <p class="Pp"><b>WARNING:</b> This option should only be used for packages
+        that are reachable from the @world package set (those that would not be
+        removed by <b>--depclean</b>), since dependencies of unreachable
+        packages are allowed to be broken when satisfying dependencies of other
+        packages. Broken dependencies of this sort will invalidate assumptions
+        that make it possible for <b>--deep</b> to be disabled by default.</p>
+  </dd>
+  <dt id="onlydeps"><a class="permalink" href="#onlydeps"><b>--onlydeps</b>,
+    <b>-o</b></a></dt>
+  <dd>Only merge (or pretend to merge) the dependencies of the packages
+      specified, not the packages themselves.</dd>
+  <dt><b>--onlydeps-with-rdeps &lt; y | n &gt;</b></dt>
+  <dd>Include run time dependencies when <b>--onlydeps</b> is specified. When
+      this is disabled only build time dependencies are included. This option is
+      enabled by default.</dd>
+  <dt><b>--onlydeps-with-ideps &lt; y | n &gt;</b></dt>
+  <dd>Include install time dependencies when <b>--onlydeps</b> and
+      <b>--onlydeps-with-rdeps=n</b> are both specified. This option is disabled
+      by default.</dd>
+  <dt id="package"><a class="permalink" href="#package"><b>--package-moves [ y |
+    n ]</b></a></dt>
+  <dd>Perform package moves when necessary. This option is enabled by default.
+      Package moves are typically applied immediately after a <b>--sync</b>
+      action. They are applied in an incremental fashion, using only the subset
+      of the history of package moves which have been added or modified since
+      the previous application of package moves.
+    <p class="Pp"><b>WARNING:</b> This option should remain enabled under normal
+        circumstances. Do not disable it unless you know what you are doing.</p>
+    <p class="Pp"><b>NOTE:</b> The <b>fixpackages</b>(1) command can be used to
+        exhaustively apply the entire history of package moves, regardless of
+        whether or not any of the package moves have been previously
+      applied.</p>
+  </dd>
+  <dt id="pkg"><a class="permalink" href="#pkg"><b>--pkg-format</b></a></dt>
+  <dd>Specify which binary package format will be created as target. Possible
+      choices now are tar and rpm or their combinations.</dd>
+  <dt id="prefix=DIR"><a class="permalink" href="#prefix=DIR"><b>--prefix=DIR</b></a></dt>
+  <dd>Set the <b>EPREFIX</b> environment variable.</dd>
+  <dt id="pretend"><a class="permalink" href="#pretend"><b>--pretend</b>,
+    <b>-p</b></a></dt>
+  <dd>Instead of actually performing the merge, simply display what *would* have
+      been installed if <b>--pretend</b> weren't used. Using <b>--pretend</b> is
+      strongly recommended before installing an unfamiliar package. In the
+      printout:
+    <p class="Pp"></p>
+    <table class="tbl">
+      <tr>
+        <td><i>N</i></td>
+        <td>new (not yet installed)</td>
+      </tr>
+      <tr>
+        <td><i>S</i></td>
+        <td>new SLOT installation (side-by-side versions)</td>
+      </tr>
+      <tr>
+        <td><i>U</i></td>
+        <td>updating (to another version)</td>
+      </tr>
+      <tr>
+        <td><i>D</i></td>
+        <td>downgrading (best version seems lower)</td>
+      </tr>
+      <tr>
+        <td><i>r</i></td>
+        <td>reinstall (forced for some reason, possibly due to slot or
+          sub-slot)</td>
+      </tr>
+      <tr>
+        <td><i>R</i></td>
+        <td>replacing (remerging same version)</td>
+      </tr>
+      <tr>
+        <td><i>F</i></td>
+        <td>fetch restricted (must be manually downloaded)</td>
+      </tr>
+      <tr>
+        <td><i>f</i></td>
+        <td>fetch restricted (already downloaded)</td>
+      </tr>
+      <tr>
+        <td><i>g</i></td>
+        <td>remote binary (automatically download from binhost)</td>
+      </tr>
+      <tr>
+        <td><i>I</i></td>
+        <td>interactive (requires user input)</td>
+      </tr>
+      <tr>
+        <td><i>B</i></td>
+        <td>blocked by another package (unresolved conflict)</td>
+      </tr>
+      <tr>
+        <td><i>b</i></td>
+        <td>blocked by another package (automatically resolved conflict)</td>
+      </tr>
+    </table>
+  </dd>
+  <dt id="quickpkg"><a class="permalink" href="#quickpkg"><b>--quickpkg-direct
+    &lt; y | n &gt;</b></a></dt>
+  <dd>Enable use of installed packages directly as binary packages. This is
+      similar to using binary packages produced by <b>quickpkg</b>(1), but
+      installed packages are used directly as though they are binary packages.
+      If <b>--quickpkg-direct-root=DIR</b> is not also set to something other
+      than &quot;/&quot;, then <b>--root=DIR</b> must be used, and it comes with
+      the caveat that packages are only allowed to be installed into the root
+      that is specified by the <b>--root=DIR</b> option (the other root which
+      serves as a source of packages is assumed to be immutable during the
+      entire operation).
+    <p class="Pp">Default behavior for handling of protected configuration files
+        is controlled by the <b>QUICKPKG_DEFAULT_OPTS</b> variable. The relevant
+        quickpkg options are <i>--include-config</i> and
+        <i>--include-unmodified-config</i> (refer to the <b>quickpkg</b>(1) man
+        page). When a configuration file is not included because it is
+        protected, an ewarn message is logged.</p>
+  </dd>
+  <dt id="quickpkg~2"><a class="permalink" href="#quickpkg~2"><b>--quickpkg-direct-root=DIR</b></a></dt>
+  <dd>Specify the root to use as the <b>--quickpkg-direct</b> package source.
+      This root is assumed to be immutable during the entire emerge operation.
+      The default is set to &quot;/&quot;.</dd>
+  <dt id="quiet"><a class="permalink" href="#quiet"><b>--quiet [ y | n ]</b>,
+    <b>-q</b></a></dt>
+  <dd>Results may vary, but the general outcome is a reduced or condensed output
+      from portage's displays.</dd>
+  <dt id="quiet~2"><a class="permalink" href="#quiet~2"><b>--quiet-build [ y | n
+    ]</b></a></dt>
+  <dd>Redirect all build output to logs alone, and do not display it on stdout.
+      If a build failure occurs for a single package, the build log will be
+      automatically displayed on stdout (unless the <i>--quiet-fail</i> option
+      is enabled). If there are multiple build failures (due to options like
+      --keep-going or --jobs), then the content of the log files will not be
+      displayed, and instead the paths of the log files will be displayed
+      together with the corresponding die messages. Note that interactive
+      packages currently force all build output to be displayed on stdout. This
+      issue can be temporarily avoided by specifying
+      <i>--accept-properties=-interactive</i>. Further, note that disabling
+      <i>--quiet-build</i> has no effect if <i>--jobs</i> is set to anything
+      higher than one and there is more than one package to emerge. If there is
+      only one package to emerge, build output will be displayed on stdout
+      unless <i>--quiet</i> or <i>--quiet-build</i> is enabled.</dd>
+  <dt id="quiet~3"><a class="permalink" href="#quiet~3"><b>--quiet-fail [ y | n
+    ]</b></a></dt>
+  <dd>Suppresses display of the build log on stdout when build output is hidden
+      due to options such as <i>--jobs</i>, <i>--quiet</i>, or
+      <i>--quiet-build</i>. Only the die message and the path of the build log
+      will be displayed on stdout.</dd>
+  <dt id="quiet~4"><a class="permalink" href="#quiet~4"><b>--quiet-repo-display</b></a></dt>
+  <dd>In the package merge list display, suppress ::repository output, and
+      instead use numbers to indicate which repositories package come from.</dd>
+  <dt id="quiet~5"><a class="permalink" href="#quiet~5"><b>--quiet-unmerge-warn</b></a></dt>
+  <dd>Disable the warning message that's shown prior to <b>--unmerge</b>
+      actions. This option is intended to be set in the <b>make.conf</b>(5)
+      <b>EMERGE_DEFAULT_OPTS</b> variable.</dd>
+  <dt id="rage"><a class="permalink" href="#rage"><b>--rage-clean</b></a></dt>
+  <dd><b>WARNING: This action can remove important packages!</b>
+      <b>--rage-clean</b> does <b>--unmerge</b> with <b>CLEAN_DELAY=0</b>.</dd>
+  <dt id="read"><a class="permalink" href="#read"><b>--read-news [ y | n
+    ]</b></a></dt>
+  <dd>Offer to read news via eselect if there are unread news. This option has
+      no effect unless <b>--ask</b> is enabled.</dd>
+  <dt id="rebuild~3"><a class="permalink" href="#rebuild~3"><b>--rebuild-if-new-slot
+    [ y | n ]</b></a></dt>
+  <dd>Automatically rebuild or reinstall packages when slot/sub-slot := operator
+      dependencies can be satisfied by a newer slot, so that older packages
+      slots will become eligible for removal by the --depclean action as soon as
+      possible. This option only affects packages that specify slot/sub-slot :=
+      dependencies which are supported beginning with <b>EAPI 5</b>. Since this
+      option requires checking of reverse dependencies, it enables
+      --complete-graph mode whenever a new slot is installed. This option is
+      enabled by default.
+    <p class="Pp">NOTE: If you want to skip all rebuilds involving slot-operator
+        dependencies (including those that involve sub-slot changes alone), then
+        <i>--ignore-built-slot-operator-deps=y</i> is the option that you are
+        looking for, since <i>--rebuild-if-new-slot</i> does not affect rebuilds
+        triggered by sub-slot changes alone.</p>
+  </dd>
+  <dt id="rebuild~4"><a class="permalink" href="#rebuild~4"><b>--rebuild-if-new-rev
+    [ y | n ]</b></a></dt>
+  <dd>Rebuild packages when build-time dependencies are built from source, if
+      the dependency is not already installed with the same version and
+      revision.</dd>
+  <dt id="rebuild~5"><a class="permalink" href="#rebuild~5"><b>--rebuild-if-new-ver
+    [ y | n ]</b></a></dt>
+  <dd>Rebuild packages when build-time dependencies are built from source, if
+      the dependency is not already installed with the same version. Revision
+      numbers are ignored.</dd>
+  <dt id="rebuild~6"><a class="permalink" href="#rebuild~6"><b>--rebuild-if-unbuilt
+    [ y | n ]</b></a></dt>
+  <dd>Rebuild packages when build-time dependencies are built from source.</dd>
+  <dt id="rebuilt"><a class="permalink" href="#rebuilt"><b>--rebuilt-binaries [
+    y | n ]</b></a></dt>
+  <dd>Replace installed packages with binary packages that have been rebuilt.
+      Rebuilds are detected by comparison of BUILD_TIME package metadata. This
+      option is enabled automatically when using binary packages
+      (<b>--usepkgonly</b> or <b>--getbinpkgonly</b>) together with
+      <b>--update</b> and <b>--deep</b>.</dd>
+  <dt id="rebuilt~2"><a class="permalink" href="#rebuilt~2"><b>--rebuilt-binaries-timestamp=TIMESTAMP</b></a></dt>
+  <dd>This option modifies emerge's behaviour only if <b>--rebuilt-binaries</b>
+      is given. Only binaries that have a BUILD_TIME that is larger than the
+      given TIMESTAMP and that is larger than that of the installed package will
+      be considered by the rebuilt-binaries logic.</dd>
+  <dt id="reinstall"><a class="permalink" href="#reinstall"><b>--reinstall
+    changed-use</b></a></dt>
+  <dd>This is an alias for <b>--changed-use</b>.</dd>
+  <dt id="reinstall~2"><a class="permalink" href="#reinstall~2"><b>--reinstall-atoms
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will treat
+      matching packages as if they are not installed, and reinstall them if
+      necessary.</dd>
+  <dt id="root=DIR"><a class="permalink" href="#root=DIR"><b>--root=DIR</b></a></dt>
+  <dd>Set the <b>ROOT</b> environment variable.</dd>
+  <dt id="sysroot=DIR"><a class="permalink" href="#sysroot=DIR"><b>--sysroot=DIR</b></a></dt>
+  <dd>Set the <b>SYSROOT</b> environment variable.</dd>
+  <dt id="root"><a class="permalink" href="#root"><b>--root-deps[=rdeps]</b></a></dt>
+  <dd>This option is only meaningful when used together with <b>ROOT</b>.
+    <p class="Pp">If no argument is given, then build-time dependencies of
+        packages for <b>ROOT</b> are installed to <b>ROOT</b> as well as /.</p>
+    <p class="Pp">If the <b>rdeps</b> argument is given, then all build-time
+        dependencies of packages for <b>ROOT</b> are ignored entirely. This
+        option should not be enabled under normal circumstances! It is not
+        applied to ebuilds at <b>EAPI 7</b> or later.</p>
+  </dd>
+  <dt><b>--search-index &lt; y | n &gt;</b></dt>
+  <dd>Enable or disable indexed search for search actions. This option is
+      enabled by default. The search index needs to be regenerated by
+      <b>egencache</b>(1) after changes are made to a repository (see the
+      <b>--update-pkg-desc-index</b> action). This setting can be added to
+      <b>EMERGE_DEFAULT_OPTS</b> (see <b>make.conf</b>(5)) and later overridden
+      via the command line.</dd>
+  <dt><b>--search-similarity PERCENTAGE</b></dt>
+  <dd>Set the minimum similarity percentage (a floating-point number between 0
+      and 100). Search results with similarity percentages lower than this are
+      discarded (default: &#x00B4;80&#x00B4;). This option has no effect unless
+      the <b>--fuzzy-search</b> option is enabled.</dd>
+  <dt id="select"><a class="permalink" href="#select"><b>--select [ y | n ]</b>,
+    <b>-w</b></a></dt>
+  <dd>Add specified packages to the world set (inverse of <b>--oneshot</b>).
+      This is useful if you want to use <b>EMERGE_DEFAULT_OPTS</b> to make
+      <b>--oneshot</b> behavior default.</dd>
+  <dt id="selective"><a class="permalink" href="#selective"><b>--selective [ y |
+    n ]</b></a></dt>
+  <dd>This is identical to the <b>--noreplace</b> option. Some options, such as
+      <b>--update</b>, imply <b>--selective</b>. Use <b>--selective=n</b> if you
+      want to forcefully disable <b>--selective</b>, regardless of options like
+      <b>--changed-use</b>, <b>--newuse</b>, <b>--noreplace</b>, or
+      <b>--update</b>.</dd>
+  <dt id="skipfirst"><a class="permalink" href="#skipfirst"><b>--skipfirst</b></a></dt>
+  <dd>This option is only valid when used with <b>--resume</b>. It removes the
+      first package in the resume list. Dependencies are recalculated for
+      remaining packages and any that have unsatisfied dependencies or are
+      masked will be automatically dropped. Also see the related
+      <b>--keep-going</b> option.</dd>
+  <dt><b>--sync-submodule &lt;glsa|news|profiles&gt;</b></dt>
+  <dd>Restrict sync to the specified submodule(s). This option may be specified
+      multiple times, in order to sync multiple submodules. Currently, this
+      option has no effect for sync protocols other than rsync. (--sync action
+      only)</dd>
+  <dt id="tree"><a class="permalink" href="#tree"><b>--tree</b>,
+    <b>-t</b></a></dt>
+  <dd>Shows the dependency tree for the given target by indenting dependencies.
+      This is only really useful in combination with <b>--emptytree</b> or
+      <b>--update</b> and <b>--deep</b>.</dd>
+  <dt id="unordered"><a class="permalink" href="#unordered"><b>--unordered-display</b></a></dt>
+  <dd>By default the displayed merge list is sorted using the order in which the
+      packages will be merged. When <b>--tree</b> is used together with this
+      option, this constraint is removed, hopefully leading to a more readable
+      dependency tree.</dd>
+  <dt id="update"><a class="permalink" href="#update"><b>--update</b>,
+    <b>-u</b></a></dt>
+  <dd>Updates packages to the best version available, which may not always be
+      the highest version number due to masking for testing and development.
+      Package atoms specified on the command line are greedy, meaning that
+      unspecific atoms may match multiple versions of slotted packages. This
+      option also implies the <b>--selective</b> option.</dd>
+  <dt><b>--update-if-installed</b></dt>
+  <dd>Acts similar to <b>--update</b> except it updates packages passed as
+      arguments to the best version available only if they are already
+      installed. This is useful for oneshot commands across a series of systems
+      to upgrade away from a buggy version.</dd>
+  <dt id="use"><a class="permalink" href="#use"><b>--use-ebuild-visibility [ y |
+    n ]</b></a></dt>
+  <dd>Use unbuilt ebuild metadata for visibility checks on built packages.</dd>
+  <dt id="useoldpkg"><a class="permalink" href="#useoldpkg"><b>--useoldpkg-atoms
+    </b>ATOMS</a></dt>
+  <dd>A space separated list of package names or slot atoms. Emerge will prefer
+      matching binary packages over newer unbuilt packages.</dd>
+  <dt id="usepkg~3"><a class="permalink" href="#usepkg~3"><b>--usepkg [ y | n
+    ]</b>, <b>-k</b></a></dt>
+  <dd>Tells emerge to use binary packages (from $PKGDIR) if they are available,
+      thus possibly avoiding some time-consuming compiles. This option is useful
+      for CD installs; you can export PKGDIR=/mnt/cdrom/packages and then use
+      this option to have emerge &quot;pull&quot; binary packages from the CD in
+      order to satisfy dependencies. Note this option implies
+      <b>--with-bdeps=n</b>. To include build time dependencies,
+      <b>--with-bdeps=y</b> must be specified explicitly.</dd>
+  <dt id="usepkgonly"><a class="permalink" href="#usepkgonly"><b>--usepkgonly [
+    y | n ]</b>, <b>-K</b></a></dt>
+  <dd>Tells emerge to only use binary packages (from $PKGDIR). All the binary
+      packages must be available at the time of dependency calculation or emerge
+      will simply abort. Portage does not use ebuild repositories when
+      calculating dependency information so all masking information is ignored.
+      Like <b>-k</b> above, this option implies <b>--with-bdeps=n</b>. To
+      include build time dependencies, <b>--with-bdeps=y</b> must be specified
+      explicitly. Implies <b>--binpkg-respect-use=n</b>.</dd>
+  <dt id="usepkg~4"><a class="permalink" href="#usepkg~4"><b>--usepkg-exclude-live
+    [ y | n ]</b></a></dt>
+  <dd>Tells emerge to not install from binary packages for live ebuilds.</dd>
+  <dt id="verbose"><a class="permalink" href="#verbose"><b>--verbose [ y | n
+    ]</b>, <b>-v</b></a></dt>
+  <dd>Tell emerge to run in verbose mode. Currently this flag causes emerge to
+      print out GNU info errors, if any, and to show the USE flags that will be
+      used for each package when pretending. Given twice (<b>-vv</b>), it also
+      echoes the cgroup resource usage summary to the terminal when running in
+      background mode (requires FEATURES=&quot;cgroup&quot;). Repeats are
+      counted separately in <b>EMERGE_DEFAULT_OPTS</b> and on the command line,
+      and the higher count is used, so <b>-v</b> in both is still <b>-v</b>.
+      <b>--verbose=n</b> resets the count. The following symbols are affixed to
+      USE flags in order to indicate their status:
+    <p class="Pp"></p>
+    <table class="tbl">
+      <tr>
+        <td>Symbol</td>
+        <td>Location</td>
+        <td>Meaning</td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td>-</td>
+        <td>prefix</td>
+        <td>not enabled (either disabled or removed)</td>
+      </tr>
+      <tr>
+        <td>*</td>
+        <td>suffix</td>
+        <td>transition to or from the enabled state</td>
+      </tr>
+      <tr>
+        <td>%</td>
+        <td>suffix</td>
+        <td>newly added or removed</td>
+      </tr>
+      <tr>
+        <td>()</td>
+        <td>circumfix</td>
+        <td>forced, masked, or removed</td>
+      </tr>
+    </table>
+    <p class="Pp">Flags that the ebuild masks with <b>MASKED_USE</b> (see
+        <b>ebuild</b>(5)) are not shown with the other flags. They are listed in
+        a separate <b>MASKED_USE</b> variable at the end, grouped by the flags
+        that mask them, for example <b>MASKED_USE=&quot;-gui =&gt; gtk qt6,
+        -perforce =&gt; PYTHON_SINGLE_TARGET&quot;</b>. A flag before
+        <b>=&gt;</b> is prefixed with <b>-</b> if it masks the flags when
+        disabled, and nested conditionals are separated by commas, as in <b>a,-b
+        =&gt; c</b>. A <b>USE_EXPAND</b> variable is named instead of its flags
+        when all of them are masked by the same flags.</p>
+  </dd>
+  <dt id="verbose~2"><a class="permalink" href="#verbose~2"><b>--verbose-conflicts</b></a></dt>
+  <dd>Make slot conflicts more verbose. Note that this may in some cases output
+      hundreds of packages for slot conflicts.</dd>
+  <dt id="verbose~3"><a class="permalink" href="#verbose~3"><b>--verbose-missing-ebuilds
+    [ y | n ]</b></a></dt>
+  <dd>Warn on packages in the world file with no ebuild available, which can
+      prevent subslot rebuilds. The default is set to &quot;y&quot; (on).</dd>
+  <dt id="verbose~4"><a class="permalink" href="#verbose~4"><b>--verbose-slot-rebuilds
+    [ y | n ]</b></a></dt>
+  <dd>Turns on/off the extra emerge output to list which packages are causing
+      rebuilds. The default is set to &quot;y&quot; (on).</dd>
+  <dt id="with"><a class="permalink" href="#with"><b>--with-bdeps &lt; y | n
+    &gt;</b></a></dt>
+  <dd>In dependency calculations, pull in build time dependencies that are not
+      strictly required. This option is automatically enabled for installation
+      actions, meaning they will be installed, and defaults to &quot;y&quot; for
+      the <b>--depclean</b> action, meaning they will not be removed. In order
+      to prevent the <b>--with-bdeps</b> option from being automatically enabled
+      for installation actions, specify <b>--with-bdeps-auto=n</b> in either the
+      command line or <b>EMERGE_DEFAULT_OPTS</b>.
+    <p class="Pp">Since many users of binary packages do not want unnecessary
+        build time dependencies installed, this option is not automatically
+        enabled for installation actions when the <b>--usepkg</b> option is
+        enabled. In order to pull in build time dependencies for binary packages
+        with <b>--usepkg</b>, <b>--with-bdeps=y</b> must be specified
+        explicitly. This also applies to options that enable the <b>--usepkg</b>
+        option implicitly, such as <b>--getbinpkg</b>.</p>
+    <p class="Pp">This setting can be added to <b>EMERGE_DEFAULT_OPTS</b> (see
+        <b>make.conf</b>(5)) and later overridden via the command line.</p>
+  </dd>
+  <dt id="with~2"><a class="permalink" href="#with~2"><b>--with-bdeps-auto &lt;
+    y | n &gt;</b></a></dt>
+  <dd>This option is used to enable or disable the program logic that causes
+      <b>--with-bdeps</b> is to be automatically enabled for installation
+      actions. This option is enabled by default. Use <b>--with-bdeps-auto=n</b>
+      to prevent <b>--with-bdeps</b> from being automatically enabled for
+      installation actions. This setting can be added to
+      <b>EMERGE_DEFAULT_OPTS</b> (see <b>make.conf</b>(5)) and later overridden
+      via the command line.
+    <p class="Pp"><b>NOTE:</b> The program logic that causes <b>--with-bdeps</b>
+        to be automatically enabled for installation actions does not affect
+        removal actions such as the <b>--depclean</b> action. Therefore, when
+        <b>--with-bdeps-auto=n</b> is specified in <b>EMERGE_DEFAULT_OPTS</b>,
+        it does not affect the default <b>--with-bdeps=y</b> setting that
+        applies to the <b>--depclean</b> action. The default
+        <b>--with-bdeps=y</b> setting that applies to the <b>--depclean</b>
+        action can be overridden only by specifying <b>--with-bdeps=n</b>.</p>
+  </dd>
+  <dt id="with~3"><a class="permalink" href="#with~3"><b>--with-test-deps [ y |
+    n ]</b></a></dt>
+  <dd>For packages matched by arguments, this option will pull in dependencies
+      that are conditional on the &quot;test&quot; USE flag, even if
+      &quot;test&quot; is not enabled in <b>FEATURES</b> for the matched
+      packages. (see <b>make.conf</b>(5) for more information about
+      <b>FEATURES</b> settings).</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="ENVIRONMENT_OPTIONS"><a class="permalink" href="#ENVIRONMENT_OPTIONS">ENVIRONMENT
+  OPTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="EPREFIX"><a class="permalink" href="#EPREFIX"><b>EPREFIX</b> =
+    <i>[path]</i></a></dt>
+  <dd>Use <b>EPREFIX</b> to specify the target prefix to be used for merging
+      packages or ebuilds. This variable can be set via the <b>--prefix</b>
+      option or in <b>make.conf</b>(5) (the command line overrides other
+      settings).
+    <br/>
+    Defaults to the prefix where portage is currently installed.</dd>
+  <dt id="ROOT"><a class="permalink" href="#ROOT"><b>ROOT</b> =
+    <i>[path]</i></a></dt>
+  <dd>Use <b>ROOT</b> to specify the target root filesystem to be used for
+      merging the requested packages or ebuilds and their runtime dependencies.
+      This variable can be set via the <b>--root</b> option or in
+      <b>make.conf</b>(5) (the command line overrides other settings).
+    <br/>
+    Defaults to /.</dd>
+  <dt id="SYSROOT"><a class="permalink" href="#SYSROOT"><b>SYSROOT</b> =
+    <i>[path]</i></a></dt>
+  <dd>Use <b>SYSROOT</b> to specify the target root filesystem to be used for
+      merging the build dependencies satisfied by <b>DEPEND</b>. This variable
+      can be set via the <b>--sysroot</b> option or in <b>make.conf</b>(5) (the
+      command line overrides other settings). The value must be / (or empty)
+      when <b>ROOT</b> is / (or empty), although it should only be set to
+      something other than / or <b>ROOT</b> when cross-bootstrapping a new
+      system from scratch.
+    <br/>
+    Defaults to /.</dd>
+  <dt id="PORTAGE_CONFIGROOT"><a class="permalink" href="#PORTAGE_CONFIGROOT"><b>PORTAGE_CONFIGROOT</b>
+    = <i>[path]</i></a></dt>
+  <dd>Use <b>PORTAGE_CONFIGROOT</b> to specify the location for various portage
+      configuration files (see <b>FILES</b> for a detailed list of configuration
+      files). This variable can be set via the <b>--config-root</b> option.
+      However, it is now superseded by the <b>SYSROOT</b> variable and can only
+      be given if its value matches <b>SYSROOT</b> or if <b>ROOT=/</b>.
+    <br/>
+    Defaults to /.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OUTPUT"><a class="permalink" href="#OUTPUT">OUTPUT</a></h1>
+<p class="Pp">When utilizing <b>emerge</b> with the <b>--pretend</b> and
+    <b>--verbose</b> flags, the output may be a little hard to understand at
+    first. This section explains the abbreviations.</p>
+<dl class="Bl-tag">
+  <dt><b>[blocks B ] app-text/dos2unix (&quot;app-text/dos2unix&quot; is
+    blocking app-text/hd2u-0.8.0)</b></dt>
+  <dd>dos2unix is Blocking hd2u from being emerged. Blockers are defined when
+      two packages will clobber each others files, or otherwise cause some form
+      of breakage in your system. However, blockers usually do not need to be
+      simultaneously emerged because they usually provide the same
+      functionality.
+    <p class="Pp">Lowercase &quot;b&#x201D; is for soft-blockers, while
+        uppercase &quot;B&#x201D; is for hard-blockers.</p>
+  </dd>
+  <dt><b>[ebuild N ] app-games/qstat-25c</b></dt>
+  <dd>Qstat is New to your system, and will be emerged for the first time.</dd>
+  <dt><b>[ebuild NS ] dev-libs/glib-2.4.7</b></dt>
+  <dd>You already have a version of glib installed, but a 'new' version in a
+      different SLOT is available.</dd>
+  <dt><b>[ebuild R ] sys-apps/sed-4.0.5</b></dt>
+  <dd>Sed 4.0.5 has already been emerged, but if you run the command, then
+      portage will Re-emerge the specified package (sed in this case).</dd>
+  <dt><b>[ebuild F ] media-video/realplayer-8-r6</b></dt>
+  <dd>The realplayer package requires that you Fetch the sources manually. When
+      you attempt to emerge the package, if the sources are not found, then
+      portage will halt and you will be provided with instructions on how to
+      download the required files.</dd>
+  <dt><b>[ebuild f ] media-video/realplayer-8-r6</b></dt>
+  <dd>The realplayer package's files are already downloaded.</dd>
+  <dt><b>[ebuild U ] net-fs/samba-2.2.8_pre1 [2.2.7a]</b></dt>
+  <dd>Samba 2.2.7a has already been emerged and can be Updated to version
+      2.2.8_pre1.</dd>
+  <dt><b>[ebuild UD] media-libs/libgd-1.8.4 [2.0.11]</b></dt>
+  <dd>Libgd 2.0.11 is already emerged, but if you run the command, then portage
+      will Downgrade to version 1.8.4 for you.
+    <br/>
+    This may occur if a newer version of a package has been masked because it is
+      broken or it creates a security risk on your system and a fix has not been
+      released yet.
+    <br/>
+    Another reason this may occur is if a package you are trying to emerge
+      requires an older version of a package in order to emerge successfully. In
+      this case, libgd 2.x is incompatible with libgd 1.x. This means that
+      packages that were created with libgd 1.x will not compile with 2.x and
+      must downgrade libgd first before they can emerge.</dd>
+  <dt><b>[ebuild U ] sys-devel/distcc-2.16 [2.13-r1] USE=&quot;ipv6* -gtk
+    -qt%&quot;</b></dt>
+  <dd>Here we see that the make.conf variable <b>USE</b> affects how this
+      package is built. In this example, ipv6 optional support is enabled and
+      both gtk and qt support are disabled. The asterisk following ipv6
+      indicates that ipv6 support was disabled the last time this package was
+      installed. The percent sign following qt indicates that the qt option has
+      been added to the package since it was last installed. For information
+      about all <b>USE</b> symbols, see the <b>--verbose</b> option
+      documentation above.
+    <br/>
+    <b>*Note:</b> Flags that haven't changed since the last install are only
+      displayed when you use the <b>--pretend</b> and <b>--verbose</b> options.
+      Using the <b>--quiet</b> option will prevent all information from being
+      displayed.</dd>
+  <dt><b>[ebuild r U ] dev-libs/icu-50.1.1:0/50.1.1 [50.1-r2:0/50.1]</b></dt>
+  <dd>Icu 50.1-r2 has already been emerged and can be Updated to version 50.1.1.
+      The <b>r</b> symbol indicates that a sub-slot change (from 50.1 to 50.1.1
+      in this case) will force packages having slot-operator dependencies on it
+      to be rebuilt (as libxml2 will be rebuilt in the next example).</dd>
+  <dt><b>[ebuild rR ] dev-libs/libxml2-2.9.0-r1:2 USE=&quot;icu&quot;</b></dt>
+  <dd>Libxml2 2.9.0-r1 has already been emerged, but if you run the command,
+      then portage will Re-emerge it in order to satisfy a slot-operator
+      dependency which forces it to be rebuilt when the icu sub-slot changes (as
+      it changed in the previous example).</dd>
+  <dt><b>[ebuild U *] sys-apps/portage-2.2.0_alpha6 [2.1.9.25]</b></dt>
+  <dd>Portage 2.1.9.25 is installed, but if you run the command, then portage
+      will upgrade to version 2.2.0_alpha6. In this case, the <b>*</b> symbol is
+      displayed, in order to indicate that version 2.2.0_alpha6 is masked by
+      missing keyword. This type of masking display is disabled by the
+      <b>--quiet</b> option if the <b>--verbose</b> option is not enabled
+      simultaneously. The following symbols are used to indicate various types
+      of masking:
+    <table class="tbl">
+      <tr>
+        <td>Symbol</td>
+        <td>Mask Type</td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td style="text-align: center;">#</td>
+        <td>package.mask</td>
+      </tr>
+      <tr>
+        <td style="text-align: center;">*</td>
+        <td>missing keyword</td>
+      </tr>
+      <tr>
+        <td style="text-align: center;">~</td>
+        <td>unstable keyword</td>
+      </tr>
+    </table>
+    <p class="Pp"><b>NOTE:</b> The unstable keyword symbol (~) will not be shown
+        in cases in which the corresponding unstable keywords have been accepted
+        globally via <b>ACCEPT_KEYWORDS</b>.</p>
+    <p class="Pp"></p>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="NOTES"><a class="permalink" href="#NOTES">NOTES</a></h1>
+<p class="Pp">You should almost always precede any package install or update
+    attempt with a <b>--pretend</b> install or update. This lets you see how
+    much will be done, and shows you any blocking packages that you will have to
+    rectify. This goes doubly so for the <b>system</b> and <b>world</b> sets,
+    which can update a large number of packages if the ebuild repository has
+    been particularly active.</p>
+<p class="Pp">You also want to typically use <b>--update</b>, which ignores
+    packages that are already fully updated but updates those that are not.</p>
+<p class="Pp">When you install a package with uninstalled dependencies and do
+    not explicitly state those dependencies in the list of parameters, they will
+    not be added to the world file. If you want them to be detected for world
+    updates, make sure to explicitly list them as parameters to
+  <b>emerge</b>.</p>
+<p class="Pp"><b>USE variables</b> may be specified on the command line to
+    override those specified in the default locations, letting you avoid using
+    some dependencies you may not want to have. <b>USE</b> <b>flags specified on
+    the command line are NOT remembered</b>. For example, <b>env USE=&quot;-X
+    -gnome&quot; emerge mc</b> will emerge mc with those USE settings (on
+    Bourne-compatible shells you may omit the <b>env</b> part). If you want
+    those USE settings to be more permanent, you can put them in
+    /etc/portage/package.use instead.</p>
+<p class="Pp">If <b>emerge --update @system</b> or <b>emerge --update @world</b>
+    fails with an error message, it may be that an ebuild uses some newer
+    feature not present in this version of <b>emerge</b>. You can use <b>emerge
+    --oneshot --update sys-apps/portage</b> to upgrade to the latest version,
+    which should support any necessary new features.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="MASKED_PACKAGES"><a class="permalink" href="#MASKED_PACKAGES">MASKED
+  PACKAGES</a></h1>
+<p class="Pp"><i>NOTE: Please use caution when using development packages.
+    Problems</i> <i>and bugs resulting from misusing masked packages drains
+    Gentoo</i> <i>developer time. Please be sure you are capable of handling any
+    problems</i> <i>that may ensue.</i></p>
+<p class="Pp">Masks in <b>portage</b> have many uses: they allow a testing
+    period where the packages can be used in live machines; they prevent the use
+    of a package when it will fail; and they mask existing packages that are
+    broken or could pose a security risk. Read below to find out how to unmask
+    in various cases. Also note that if you give <b>emerge</b> an ebuild, then
+    all forms of masking will be ignored and <b>emerge</b> will attempt to
+    emerge the package.</p>
+<dl class="Bl-tag">
+  <dt id="backtracking"><a class="permalink" href="#backtracking"><b>backtracking</b></a></dt>
+  <dd>When packages are masked for <b>backtracking</b>, it means that the
+      dependency resolver has temporarily masked them in order to avoid
+      dependency conflicts and/or unsatisfied dependencies. This type of mask is
+      typically accompanied by a message about a missed package update which has
+      been skipped in order to avoid dependency conflicts and/or unsatisfied
+      dependencies.</dd>
+  <dt id="package.mask"><a class="permalink" href="#package.mask"><b>package.mask</b></a></dt>
+  <dd>The <b>package.mask</b> file primarily blocks the use of packages that
+      cause problems or are known to have issues on different systems. It
+      resides in <i>/var/db/repos/gentoo/profiles</i>.</dd>
+  <dt id="CHOST"><a class="permalink" href="#CHOST"><b>CHOST</b></a></dt>
+  <dd>Use the <b>ACCEPT_CHOSTS</b> variable in <b>make.conf</b>(5) to control
+      <b>CHOST</b> acceptance.</dd>
+  <dt id="EAPI"><a class="permalink" href="#EAPI"><b>EAPI</b></a></dt>
+  <dd>The <b>EAPI</b> variable in an <b>ebuild</b>(5) file is used to mask
+      packages that are not supported by the current version of portage.
+      Packages masked by <b>EAPI</b> can only be installed after portage has
+      been upgraded.</dd>
+  <dt id="KEYWORDS"><a class="permalink" href="#KEYWORDS"><b>KEYWORDS</b></a></dt>
+  <dd>The <b>KEYWORDS</b> variable in an <b>ebuild</b> file is also used for
+      masking a package still in testing. There are architecture-specific
+      keywords for each package that let <b>portage</b> know which systems are
+      compatible with the package. Packages which compile on an architecture,
+      but have not been proven to be &quot;stable&quot;, are masked with a tilde
+      (<b>~</b>) in front of the architecture name. <b>emerge</b> examines the
+      <b>ACCEPT_KEYWORDS</b> environment variable to allow or disallow the
+      emerging of a package masked by <b>KEYWORDS</b>. To inform <b>emerge</b>
+      that it should build these 'testing' versions of packages, you should
+      update your <i>/etc/portage/package.accept_keywords</i> file to list the
+      packages you want the &#x00B4;testing&#x00B4; version. See
+      <b>portage</b>(5) for more information.</dd>
+  <dt id="LICENSE"><a class="permalink" href="#LICENSE"><b>LICENSE</b></a></dt>
+  <dd>The <b>LICENSE</b> variable in an <b>ebuild</b> file can be used to mask
+      packages based on licensing restrictions. <b>emerge</b> examines the
+      <b>ACCEPT_LICENSE</b> environment variable to allow or disallow the
+      emerging of a package masked by <b>LICENSE</b>. See <b>make.conf</b>(5)
+      for information about <b>ACCEPT_LICENSE</b>, and see <b>portage</b>(5) for
+      information about <i>/etc/portage/package.license</i>.</dd>
+  <dt id="PROPERTIES"><a class="permalink" href="#PROPERTIES"><b>PROPERTIES</b></a></dt>
+  <dd>The <b>PROPERTIES</b> variable in an <b>ebuild</b> file can be used to
+      mask packages based on properties restrictions. <b>emerge</b> examines the
+      <b>ACCEPT_PROPERTIES</b> environment variable to allow or disallow the
+      emerging of a package masked by <b>PROPERTIES</b>. See <b>make.conf</b>(5)
+      for information about <b>ACCEPT_PROPERTIES</b>, and see <b>portage</b>(5)
+      for information about <i>/etc/portage/package.properties</i>. Use the
+      <b>--accept-properties</b> option to temporarily override
+      <b>ACCEPT_PROPERTIES</b>.</dd>
+  <dt id="RESTRICT"><a class="permalink" href="#RESTRICT"><b>RESTRICT</b></a></dt>
+  <dd>The <b>RESTRICT</b> variable in an <b>ebuild</b> file can be used to mask
+      packages based on RESTRICT tokens. <b>emerge</b> examines the
+      <b>ACCEPT_RESTRICT</b> environment variable to allow or disallow the
+      emerging of a package masked by <b>RESTRICT</b>. See <b>make.conf</b>(5)
+      for information about <b>ACCEPT_RESTRICT</b>, and see <b>portage</b>(5)
+      for information about <i>/etc/portage/package.accept_restrict</i>. Use the
+      <b>--accept-restrict</b> option to temporarily override
+      <b>ACCEPT_RESTRICT</b>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="CONFIGURATION_FILES"><a class="permalink" href="#CONFIGURATION_FILES">CONFIGURATION
+  FILES</a></h1>
+<p class="Pp">Portage has a special feature called &quot;config file
+    protection&quot;. The purpose of this feature is to prevent new package
+    installs from clobbering existing configuration files. By default, config
+    file protection is turned on for /etc and the KDE configuration dirs; more
+    may be added in the future.</p>
+<p class="Pp">When Portage installs a file into a protected directory tree like
+    /etc, any existing files will not be overwritten. If a file of the same name
+    already exists, Portage will change the name of the to-be-installed file
+    from 'foo' to &#x00B4;._cfg0000_foo&#x00B4;. If
+    &#x00B4;._cfg0000_foo&#x00B4; already exists, this name becomes
+    &#x00B4;._cfg0001_foo&#x00B4;, etc. In this way, existing files are not
+    overwritten, allowing the administrator to manually merge the new config
+    files and avoid any unexpected changes.</p>
+<p class="Pp">In addition to protecting overwritten files, Portage will not
+    delete any files from a protected directory when a package is unmerged.
+    While this may be a little bit untidy, it does prevent potentially valuable
+    config files from being deleted, which is of paramount importance.</p>
+<p class="Pp">Protected directories are set using the <i>CONFIG_PROTECT</i>
+    variable, normally defined in make.globals. Directory exceptions to the
+    CONFIG_PROTECTed directories can be specified using the
+    <i>CONFIG_PROTECT_MASK</i> variable. To find files that need to be updated
+    in /etc, type <b>find /etc -name</b> <b>'._cfg????_*'</b>.</p>
+<p class="Pp">You can disable this feature by setting
+    <i>CONFIG_PROTECT=&quot;-*&quot;</i> in <b>make.conf</b>(5). Then, Portage
+    will mercilessly auto-update your config files. Alternatively, you can leave
+    Config File Protection on but tell Portage that it can overwrite files in
+    certain specific /etc subdirectories. For example, if you wanted Portage to
+    automatically update your rc scripts and your wget configuration, but didn't
+    want any other changes made without your explicit approval, you'd add this
+    to <b>make.conf</b>(5):</p>
+<p class="Pp"><i>CONFIG_PROTECT_MASK=&quot;/etc/wget /etc/rc.d&quot;</i></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="CONFIGURATION_FILES_UPDATE_TOOLS"><a class="permalink" href="#CONFIGURATION_FILES_UPDATE_TOOLS">CONFIGURATION
+  FILES UPDATE TOOLS</a></h1>
+<p class="Pp">Tools such as dispatch-conf, cfg-update, and etc-update are also
+    available to aid in the merging of these files. They provide interactive
+    merging and can auto-merge trivial changes.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="PORTAGE_DEVELOPMENT_FEATURES"><a class="permalink" href="#PORTAGE_DEVELOPMENT_FEATURES">PORTAGE
+  DEVELOPMENT FEATURES</a></h1>
+<p class="Pp">This section describes features that are of interest when
+    developing Portage. They allow for introspection, debugging, and performance
+    analysis. Portage provides no stability guarantee; any feature may disappear
+    in the future, and the output format may change without prior notice.</p>
+<dl class="Bl-tag">
+  <dt id="PORTAGE_MULTIPROCESSING_START_METHOD"><a class="permalink" href="#PORTAGE_MULTIPROCESSING_START_METHOD"><b>PORTAGE_MULTIPROCESSING_START_METHOD</b></a></dt>
+  <dd>If this environment variable is set, then Portage will override the
+      default Python multiprocessing start method with its value.</dd>
+  <dt id="PORTAGE_SHOW_LRU_CACHE_INFO"><a class="permalink" href="#PORTAGE_SHOW_LRU_CACHE_INFO"><b>PORTAGE_SHOW_LRU_CACHE_INFO</b></a></dt>
+  <dd>If this environment variable is set, then Portage will display statistics
+      about its internal LRU caches.</dd>
+  <dt id="PORTAGE_SHOW_HTTP_TRACE"><a class="permalink" href="#PORTAGE_SHOW_HTTP_TRACE"><b>PORTAGE_SHOW_HTTP_TRACE</b></a></dt>
+  <dd>If this environment variable is set, then Portage will show a trace of all
+      HTTP request.</dd>
+  <dt id="PORTAGE_SERIALIZE_FRONTIER_DISABLE"><a class="permalink" href="#PORTAGE_SERIALIZE_FRONTIER_DISABLE"><b>PORTAGE_SERIALIZE_FRONTIER_DISABLE</b></a></dt>
+  <dd>If this environment variable is set, then Portage will disable the
+      incremental leaf-frontier optimization in the task serialization step of
+      dependency resolution and fall back to the previous implementation. This
+      variable is internal and experimental; it may be removed or changed in a
+      future release.</dd>
+  <dt id="PORTAGE_CIRCULAR_MAX_USE_FLAGS"><a class="permalink" href="#PORTAGE_CIRCULAR_MAX_USE_FLAGS"><b>PORTAGE_CIRCULAR_MAX_USE_FLAGS</b></a></dt>
+  <dd>The number of USE flags that Portage explores per dependency when it looks
+      for a USE change that breaks a circular dependency (default: <i>10</i>).
+      The number of combinations grows exponentially with this value, so raising
+      it can make the search much slower. When the search is given up on because
+      a dependency is affected by more flags than this, the affected packages
+      are named in the circular dependency report. It may also be set in
+      <b>make.conf</b>(5).</dd>
+  <dt id="PORTAGE_NATIVE_DEP_PARSER"><a class="permalink" href="#PORTAGE_NATIVE_DEP_PARSER"><b>PORTAGE_NATIVE_DEP_PARSER</b></a></dt>
+  <dd>If this environment variable is set to <i>0</i>, then Portage will not use
+      the native C dependency-string parser and will fall back to the
+      pure-Python implementation. Both paths are expected to produce identical
+      results; the variable exists to verify that, and to work around a defect
+      in the native parser should one be found. It is read once, when the
+      <b>portage.dep</b> module is imported, so it must be set in the
+      environment before Portage starts. This variable is internal and
+      experimental; it may be removed or changed in a future release.</dd>
+  <dt id="PORTAGE_FORK_DEP_CALC"><a class="permalink" href="#PORTAGE_FORK_DEP_CALC"><b>PORTAGE_FORK_DEP_CALC</b></a></dt>
+  <dd>Portage calculates the dependency graph in a child process, and the
+      process which merges the packages only receives the result. Set this
+      environment variable to <i>0</i> to calculate in the current process
+      instead. The calculation allocates much more memory than the merge that
+      follows it, and Python cannot return that memory to the operating system,
+      so this keeps a long build from holding onto it. Neither <b>--pretend</b>
+      nor <b>--resume</b> uses a child process. If the child cannot be started,
+      Portage prints a warning and calculates in the current process instead; a
+      child which fails after it starts is an error, since it may already have
+      displayed the merge list or asked for confirmation. This variable is
+      internal and experimental; it may be removed or changed in a future
+      release.</dd>
+  <dt id="PORTAGE_DO_NOT_EXPORT_PMS_VARS"><a class="permalink" href="#PORTAGE_DO_NOT_EXPORT_PMS_VARS"><b>PORTAGE_DO_NOT_EXPORT_PMS_VARS</b></a></dt>
+  <dd>If this environment variable is set, then Portage will not export PMS
+      variables regardless of the EAPI. The variables are still available to
+      ebuilds; however, they are not exported and therefore not available to
+      child processes of the ebuild. Since EAPI 9, Portage will never export PMS
+      variables. This setting allows testing EAPI &lt; 9 ebuilds with the new
+      behavior.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report any bugs you encounter through our website:</p>
+<p class="Pp"><b>https://bugs.gentoo.org/</b></p>
+<p class="Pp">Please include the output of <b>emerge --info</b> when you submit
+    your bug report.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Daniel Robbins &lt;drobbins@gentoo.org&gt;
+Geert Bevin &lt;gbevin@gentoo.org&gt;
+Achim Gottinger &lt;achim@gentoo.org&gt;
+Nicholas Jones &lt;carpaski@gentoo.org&gt;
+Phil Bordelon &lt;phil@thenexusproject.org&gt;
+Mike Frysinger &lt;vapier@gentoo.org&gt;
+Marius Mauch &lt;genone@gentoo.org&gt;
+Jason Stubbs &lt;jstubbs@gentoo.org&gt;
+Brian Harring &lt;ferringb@gmail.com&gt;
+Zac Medico &lt;zmedico@gentoo.org&gt;
+Arfrever Frehtes Taifersar Arahesis &lt;arfrever@apache.org&gt;</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<p class="Pp">Here is a common list of files you will probably be interested in.
+    For a complete listing, please refer to the <b>portage</b>(5) man page.</p>
+<dl class="Bl-tag">
+  <dt><b>/usr/share/portage/config/sets/</b></dt>
+  <dd>Contains the default set configuration.</dd>
+  <dt><b>/var/lib/portage/world</b></dt>
+  <dd>Contains a list of all user-specified packages. You can safely edit this
+      file, adding packages that you want to be considered in <b>world</b> set
+      updates and removing those that you do not want to be considered.</dd>
+  <dt><b>/var/lib/portage/world_sets</b></dt>
+  <dd>This is like the world file but instead of package atoms it contains
+      packages sets which always begin with the <b>@</b> character. Use
+      <b>/etc/portage/sets/</b> to define user package sets.</dd>
+  <dt><b>/etc/portage/make.conf</b></dt>
+  <dd>Contains variables for the build process, overriding those in
+      <b>make.globals</b>.</dd>
+  <dt><b>/etc/portage/color.map</b></dt>
+  <dd>Contains variables customizing colors.</dd>
+  <dt><b>/etc/portage/sets/</b></dt>
+  <dd>Contains user package set definitions (see <b>portage</b>(5)).</dd>
+  <dt><b>/etc/dispatch-conf.conf</b></dt>
+  <dd>Contains settings to handle automatic updates/backups of configuration
+      files.</dd>
+  <dt><b>/etc/portage/make.profile/make.defaults</b></dt>
+  <dd>Contains profile-specific variables for the build process. <b>Do not</b>
+      <b>edit this file</b>.</dd>
+  <dt><b>/var/db/repos/gentoo/profiles/use.desc</b></dt>
+  <dd>Contains the master list of USE flags with descriptions of their
+      functions. <b>Do not edit this file</b>.</dd>
+  <dt><b>/etc/portage/make.profile/virtuals</b></dt>
+  <dd>Contains a list of default packages used to resolve virtual dependencies.
+      <b>Do not edit this file</b>.</dd>
+  <dt><b>/etc/portage/make.profile/packages</b></dt>
+  <dd>Contains a list of packages used for the base system. The <b>system</b>
+      and <b>world</b> sets consult this file. <b>Do not edit this
+    file</b>.</dd>
+  <dt><b>/usr/share/portage/config/make.globals</b></dt>
+  <dd>Contains the default variables for the build process. <b>Do not edit</b>
+      <b>this file</b>.</dd>
+  <dt><b>/var/log/emerge.log</b></dt>
+  <dd>Contains a log of merged packages and invocations of <b>emerge</b>. This
+      file is always appended to, so if you want to clean it, you need to do so
+      manually.</dd>
+  <dt><b>/var/log/emerge-fetch.log</b></dt>
+  <dd>Contains a log of all the fetches in the previous emerge invocation.</dd>
+  <dt><b>/var/log/portage/elog/summary.log</b></dt>
+  <dd>Contains the emerge summaries. Installs
+      <i>/etc/logrotate.d/elog-save-summary</i>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>emerge --help</b>, <b>quickpkg</b>(1), <b>ebuild</b>(1),
+    <b>ebuild</b>(5), <b>make.conf</b>(5), <b>color.map</b>(5),
+    <b>portage</b>(5)</p>
+<p class="Pp">A number of helper applications reside in
+    <i>/usr/lib/portage/bin</i>.</p>
+<p class="Pp">The <b>app-portage/gentoolkit</b> package contains useful scripts
+    such as <b>equery</b> (a package query tool).</p>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Nov 2025</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

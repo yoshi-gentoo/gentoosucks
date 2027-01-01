@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>EBUILD(5)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">EBUILD(5)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">EBUILD(5)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<p class="Pp"></p>
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">ebuild - the internal format, variables, and functions in an
+    ebuild script</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp">The <b>ebuild</b>(1) program accepts a single ebuild script as an
+    argument. This script contains variables and commands that specify how to
+    download, unpack, patch, compile, install and merge a particular software
+    package from its original sources. In addition to all of this, the ebuild
+    script can also contain pre/post install/remove commands, as required. All
+    ebuild scripts are written in bash. The minimum version of Bash for an
+    ebuild depends on the EAPI version.</p>
+<p class="Pp"></p>
+<section class="Ss">
+<h2 class="Ss" id="Dependencies"><a class="permalink" href="#Dependencies">Dependencies</a></h2>
+<p class="Pp">A <i>depend atom</i> is simply a dependency that is used by
+    portage when calculating relationships between packages. Please note that if
+    the atom has not already been emerged, then the latest version available is
+    matched.</p>
+<dl class="Bl-tag">
+  <dt id="Atom"><a class="permalink" href="#Atom"><b>Atom Bases</b></a></dt>
+  <dd>The base atom is just a full category/packagename. Another name for a full
+      category/packagename is a <i>&quot;catpkg&quot;</i>. You will find this
+      shorthand-name used frequently in Gentoo. Here are some base atoms, a.k.a
+      <i>&quot;catpkgs&quot;</i>:
+    <p class="Pp"></p>
+    <pre><i>	net-misc/dhcp</i>
+<i>	sys-apps/sed</i>
+<i>	sys-libs/zlib</i></pre>
+  </dd>
+  <dt id="Atom~2"><a class="permalink" href="#Atom~2"><b>Atom
+    Versions</b></a></dt>
+  <dd>It is nice to be more specific and say that only certain versions of atoms
+      are acceptable. Note that versions must be combined with a prefix (see
+      below). Hence you may add a version number as a postfix to the base.
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	sys-apps/sed<i>-4.0.5</i>
+	sys-libs/zlib<i>-1.1.4-r1</i>
+	net-misc/dhcp<i>-3.0_p2</i></pre>
+    <p class="Pp">Versions are normally made up of two or three numbers
+        separated by periods, such as 1.2 or 4.5.2. This string may be followed
+        by a character such as 1.2a or 4.5.2z. Note that this letter is
+        <i>not</i> meant to indicate alpha, beta, etc... status. For that, use
+        the optional suffix; either _alpha, _beta, _pre (pre-release), _rc
+        (release candidate), or _p (patch). This means for the 3rd pre-release
+        of a package, you would use something like 1.2_pre3. The suffixes here
+        can be arbitrarily chained without limitation.</p>
+  </dd>
+  <dt id="Atom~3"><a class="permalink" href="#Atom~3"><b>Atom Prefix Operators
+    [&gt; &gt;= = &lt;= &lt;]</b></a></dt>
+  <dd>Sometimes you want to be able to depend on general versions rather than
+      specifying exact versions all the time. Hence we provide standard boolean
+      operators:
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	<i>&gt;</i>media-libs/libgd-1.6
+	<i>&gt;=</i>media-libs/libgd-1.6
+	<i>=</i>media-libs/libgd-1.6
+	<i>&lt;=</i>media-libs/libgd-1.6
+	<i>&lt;</i>media-libs/libgd-1.6</pre>
+  </dd>
+  <dt id="Extended"><a class="permalink" href="#Extended"><b>Extended Atom
+    Prefixes [!~] and Postfixes [*]</b></a></dt>
+  <dd>Now to get even fancier, we provide the ability to define blocking
+      packages and version range matching. Also note that these extended
+      prefixes/postfixes may be combined in any way with the atom classes
+      defined above.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt><i>~</i></dt>
+  <dd>means match any revision of the base version specified. So in the example
+      below, we would match versions '1.0.2a', '1.0.2a-r1', '1.0.2a-r2', etc...
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	<i>~</i>net-libs/libnet-1.0.2a</pre>
+  </dd>
+  <dt><i>!</i></dt>
+  <dd>means block packages from being installed at the same time.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	<i>!</i>app-text/dos2unix</pre>
+  </dd>
+  <dt><i>!!</i></dt>
+  <dd>means block packages from being installed at the same time and explicitly
+      disallow them from being temporarily installed simultaneously during a
+      series of upgrades. This syntax is supported beginning with <b>EAPI 2</b>.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	<i>!!</i>&lt;sys-apps/portage-2.1.4_rc1</pre>
+  </dd>
+  <dt><i>*</i></dt>
+  <dd>means match any version of the package so long as the specified base is
+      matched. So with a version of '2*', we can match '2.1', '2.2', '2.2.1',
+      etc... and not match version '1.0', '3.0', '4.1', etc... The version part
+      that comes before the '*' must be a valid version in the absence of the
+      '*'. For example, '2' is a valid version and '2.' is not. Therefore, '2*'
+      is allowed and '2.*' is not.
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	=dev-libs/glib-2<i>*</i>
+	<i>!</i>=net-fs/samba-2<i>*</i></pre>
+  </dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="Atom~4"><a class="permalink" href="#Atom~4"><b>Atom Slots</b></a></dt>
+  <dd>Beginning with <b>EAPI 1</b>, any atom can be constrained to match a
+      specific <b>SLOT</b>. This is accomplished by appending a colon followed
+      by a <b>SLOT</b>:
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	x11-libs/qt:3
+	<i>~</i>x11-libs/qt-3.3.8:3
+	<i>&gt;=</i>x11-libs/qt-3.3.8:3
+	<i>=</i>x11-libs/qt-3.3*:3</pre>
+  </dd>
+  <dt id="Sub"><a class="permalink" href="#Sub"><b>Sub Slots</b></a></dt>
+  <dd>Beginning with <b>EAPI 5</b>, a slot dependency may contain an optional
+      sub-slot part that follows the regular slot and is delimited by a <i>/</i>
+      character.
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	dev-lang/perl:0/5.12
+	dev-libs/icu:0/0
+	dev-libs/icu:0/49
+	dev-libs/glib:2/2.30</pre>
+  </dd>
+  <dt id="Atom~5"><a class="permalink" href="#Atom~5"><b>Atom Slot
+    Operators</b></a></dt>
+  <dd>Beginning with <b>EAPI 5</b>, slot operator dependency consists of a colon
+      followed by one of the following operators:</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt><i>*</i></dt>
+  <dd>Indicates that any slot value is acceptable. In addition, for runtime
+      dependencies, indicates that the package will not break if the matched
+      package is uninstalled and replaced by a different matching package in a
+      different slot.
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	dev-lang/perl:*
+	dev-libs/glib:*
+	dev-libs/icu:*</pre>
+  </dd>
+  <dt><i>=</i></dt>
+  <dd>Indicates that any slot value is acceptable. In addition, for runtime
+      dependencies, indicates that the package will break unless a matching
+      package with slot and sub-slot equal to the slot and sub-slot of the best
+      installed version at the time the package was installed is available.
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	dev-libs/glib:=
+	dev-lang/perl:=
+	dev-libs/icu:=</pre>
+  </dd>
+  <dt id="slot="><a class="permalink" href="#slot="><i>slot=</i></a></dt>
+  <dd>Indicates that only a specific slot value is acceptable, and otherwise
+      behaves identically to the plain equals slot operator.
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	dev-lang/perl:0=
+	dev-libs/glib:2=
+	dev-libs/icu:0=</pre>
+  </dd>
+</dl>
+<p class="Pp">To implement the equals slot operator, the package manager will
+    need to store the slot/sub-slot pair of the best installed version of the
+    matching package. This syntax is only for package manager use and must not
+    be used by ebuilds. The package manager may do this by inserting the
+    appropriate slot/sub-slot pair between the colon and equals sign when saving
+    the package's dependencies. The sub-slot part must not be omitted here (when
+    the SLOT variable omits the sub-slot part, the package is considered to have
+    an implicit sub-slot which is equal to the regular slot).</p>
+<p class="Pp"><b>Examples</b>:</p>
+<pre>	dev-lang/perl:0/5.12=
+	dev-libs/glib:2/2.30=
+	dev-libs/icu:0/0=
+	dev-libs/icu:0/49=</pre>
+</div>
+<dl class="Bl-tag">
+  <dt id="Atom~6"><a class="permalink" href="#Atom~6"><b>Atom USE</b></a></dt>
+  <dd>Beginning with <b>EAPI 2</b>, any atom can be constrained to match
+      specific <b>USE</b> flag settings. When used together with <b>SLOT</b>
+      dependencies, <b>USE</b> dependencies appear on the right hand side of
+      <b>SLOT</b> dependencies.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="Unconditional"><a class="permalink" href="#Unconditional"><b>Unconditional
+    USE Dependencies</b></a></dt>
+  <dd>
+    <table class="tbl">
+      <tr>
+        <td>Example</td>
+        <td>Meaning</td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td>foo[bar]</td>
+        <td>foo must have bar enabled</td>
+      </tr>
+      <tr>
+        <td>foo[bar,baz]</td>
+        <td>foo must have both bar and baz enabled</td>
+      </tr>
+      <tr>
+        <td>foo[-bar,baz]</td>
+        <td>foo must have bar disabled and baz enabled</td>
+      </tr>
+    </table>
+  </dd>
+  <dt id="Conditional"><a class="permalink" href="#Conditional"><b>Conditional
+    USE Dependencies</b></a></dt>
+  <dd>
+    <table class="tbl">
+      <tr>
+        <td>Compact Form</td>
+        <td>Equivalent Expanded Form</td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td>foo[bar?]</td>
+        <td>bar? ( foo[bar] ) !bar? ( foo )</td>
+      </tr>
+      <tr>
+        <td>foo[!bar?]</td>
+        <td>bar? ( foo ) !bar? ( foo[-bar] )</td>
+      </tr>
+      <tr>
+        <td>foo[bar=]</td>
+        <td>bar? ( foo[bar] ) !bar? ( foo[-bar] )</td>
+      </tr>
+      <tr>
+        <td>foo[!bar=]</td>
+        <td>bar? ( foo[-bar] ) !bar? ( foo[bar] )</td>
+      </tr>
+    </table>
+  </dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="Atom~7"><a class="permalink" href="#Atom~7"><b>Atom USE
+    defaults</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, <b>USE</b> dependencies may specify default
+      assumptions about values for flags that may or may not be missing from the
+      <b>IUSE</b> of the matched package. Such defaults are specified by
+      immediately following a flag with either <i>(+)</i> or <i>(-)</i>. Use
+      <i>(+)</i> to behave as if a missing flag is present and enabled, or
+      <i>(-)</i> to behave as if it is present and disabled:
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	media-video/ffmpeg[threads(+)]
+	media-video/ffmpeg[-threads(-)]</pre>
+  </dd>
+  <dt id="Dynamic"><a class="permalink" href="#Dynamic"><b>Dynamic
+    Dependencies</b></a></dt>
+  <dd>Sometimes programs may depend on different things depending on the USE
+      variable. Portage offers a few options to handle this. Note that when
+      using the following syntaxes, each case is considered as 1 Atom in the
+      scope it appears. That means that each Atom both conditionally include
+      multiple Atoms and be nested to an infinite depth.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="usevar?"><a class="permalink" href="#usevar?"><b>usevar? ( Atom
+    )</b></a></dt>
+  <dd>To include the jpeg library when the user has jpeg in <b>USE</b>, simply
+      use the following syntax:
+    <p class="Pp">jpeg? ( media-libs/libjpeg-turbo )</p>
+  </dd>
+  <dt><b>!usevar? ( Atom )</b></dt>
+  <dd>If you want to include a package only if the user does not have a certain
+      option in their <b>USE</b> variable, then use the following syntax:
+    <p class="Pp">!nophysfs? ( dev-games/physfs )</p>
+    <p class="Pp">This is often useful for those times when you want to want to
+        add optional support for a feature and have it enabled by default.</p>
+  </dd>
+  <dt id="usevar?~2"><a class="permalink" href="#usevar?~2"><b>usevar? ( Atom if
+    true ) !usevar? ( Atom if false )</b></a></dt>
+  <dd>For functionality like the tertiary operator found in C you must use two
+      statements, one normal and one inverted. If a package uses GTK3 or GTK2,
+      but not both, then you can handle that like this:
+    <p class="Pp">gtk3? ( =x11-libs/gtk+-3* ) !gtk3? ( =x11-libs/gtk+-2* )</p>
+    <p class="Pp">That way the default is the superior GTK3 library.</p>
+  </dd>
+  <dt><b>|| ( Atom Atom ... )</b></dt>
+  <dd>When a package can work with a few different packages but a virtual is not
+      appropriate, this syntax can easily be used.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>|| (
+	app-games/unreal-tournament
+	app-games/unreal-tournament-goty
+)</pre>
+    <p class="Pp">Here we see that unreal-tournament has a normal version and it
+        has a goty version. Since they provide the same base set of files,
+        another package can use either. Adding a virtual is inappropriate due to
+        the small scope of it.</p>
+    <p class="Pp">Another good example is when a package can be built with
+        multiple video interfaces, but it can only ever have just one.</p>
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>|| (
+	sdl? ( media-libs/libsdl )
+	svga? ( media-libs/svgalib )
+	opengl? ( virtual/opengl )
+	ggi? ( media-libs/libggi )
+	virtual/x11
+)</pre>
+    <p class="Pp">Here only one of the packages will be chosen, and the order of
+        preference is determined by the order in which they appear. So sdl has
+        the best chance of being chosen, followed by svga, then opengl, then
+        ggi, with a default of X if the user does not specify any of the
+        previous choices.</p>
+    <p class="Pp">Note that if any of the packages listed are already merged,
+        the package manager will use that to consider the dependency
+      satisfied.</p>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</div>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Variable_Usage_Notes"><a class="permalink" href="#Variable_Usage_Notes">Variable
+  Usage Notes</a></h2>
+<div class="Bd-indent">
+<ul class="Bl-bullet">
+  <li>Variables defined in <b>make.conf</b>(5) are available for use in ebuilds
+      (except Portage-specific variables, which might be not supported by other
+      package managers).</li>
+  <li>When assigning values to variables in ebuilds, you <i>cannot have a</i>
+      <i>space</i> between the variable name and the equal sign.</li>
+  <li>Variable values should only contain characters that are members of the
+      <b>ascii</b>(7) character set. This requirement is mandated by <b>GLEP
+      31</b>.</li>
+</ul>
+</div>
+<p class="Pp"></p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Variables_Used_In_Ebuilds"><a class="permalink" href="#Variables_Used_In_Ebuilds">Variables
+  Used In Ebuilds</a></h2>
+<dl class="Bl-tag">
+  <dt id="ARCH"><a class="permalink" href="#ARCH"><b>ARCH</b></a></dt>
+  <dd>This variable contains the official Gentoo-specific acronym for the
+      current architecture of the running system. For an authoritative list
+      please review /var/db/repos/gentoo/profiles/arch.list.</dd>
+  <dt id="P"><a class="permalink" href="#P"><b>P</b></a></dt>
+  <dd>This variable contains the package name without the ebuild revision. This
+      variable must NEVER be modified.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>xorg-server-1.20.5</i>'</pre>
+  </dd>
+  <dt id="PN"><a class="permalink" href="#PN"><b>PN</b></a></dt>
+  <dd>Contains the name of the script without the version number.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>xorg-server</i>'</pre>
+  </dd>
+  <dt id="PV"><a class="permalink" href="#PV"><b>PV</b></a></dt>
+  <dd>Contains the version number without the revision.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>1.20.5</i>'</pre>
+  </dd>
+  <dt id="PR"><a class="permalink" href="#PR"><b>PR</b></a></dt>
+  <dd>Contains the revision number or 'r0' if no revision number exists.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>r2</i>'</pre>
+  </dd>
+  <dt id="PVR"><a class="permalink" href="#PVR"><b>PVR</b></a></dt>
+  <dd>Contains the version number with the revision (if any).
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5 --&gt; '<i>1.20.5</i>'
+	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>1.20.5-r2</i>'</pre>
+  </dd>
+  <dt id="PF"><a class="permalink" href="#PF"><b>PF</b></a></dt>
+  <dd>Contains the full package name <b>PN</b>-<b>PVR</b>
+    <p class="Pp"><b>Examples</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5 --&gt; '<i>xorg-server-1.20.5</i>'
+	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>xorg-server-1.20.5-r2</i>'</pre>
+  </dd>
+  <dt id="CATEGORY"><a class="permalink" href="#CATEGORY"><b>CATEGORY</b></a></dt>
+  <dd>Contains the package category name.
+    <p class="Pp"><b>Example</b>:</p>
+    <pre>	x11-base/xorg-server-1.20.5-r2 --&gt; '<i>x11-base</i>'</pre>
+  </dd>
+  <dt id="A"><a class="permalink" href="#A"><b>A</b></a></dt>
+  <dd>Contains all source files required for the package. This variable must not
+      be defined. It is autogenerated from the <b>SRC_URI</b> variable.</dd>
+  <dt id="WORKDIR"><a class="permalink" href="#WORKDIR"><b>WORKDIR =
+    <i>&quot;${PORTAGE_TMPDIR}/portage/${CATEGORY}/${PF}/work&quot;</i></b></a></dt>
+  <dd>Contains the path to the package build root. Do not modify this
+    variable.</dd>
+  <dt id="FILESDIR"><a class="permalink" href="#FILESDIR"><b>FILESDIR =
+    <i>&quot;${PORTAGE_TMPDIR}/${CATEGORY}/${PF}/files&quot;</i></b></a></dt>
+  <dd>Contains the path to the directory in which package-specific auxiliary
+      files are located. Do not modify this variable.</dd>
+  <dt id="EBUILD_PHASE"><a class="permalink" href="#EBUILD_PHASE"><b>EBUILD_PHASE</b></a></dt>
+  <dd>Contains the abbreviated name of the phase function that is currently
+      executing, such as &quot;setup&quot;, &quot;unpack&quot;,
+      &quot;compile&quot;, or &quot;preinst&quot;.</dd>
+  <dt id="EBUILD_PHASE_FUNC"><a class="permalink" href="#EBUILD_PHASE_FUNC"><b>EBUILD_PHASE_FUNC</b></a></dt>
+  <dd>Beginning with <b>EAPI 5</b>, contains the full name of the phase function
+      that is currently executing, such as &quot;pkg_setup&quot;,
+      &quot;src_unpack&quot;, &quot;src_compile&quot;, or
+      &quot;pkg_preinst&quot;.</dd>
+  <dt id="EPREFIX"><a class="permalink" href="#EPREFIX"><b>EPREFIX</b></a></dt>
+  <dd>Beginning with <b>EAPI 3</b>, contains the offset that this Portage was
+      configured for during installation. The offset is sometimes necessary in
+      an ebuild or eclass, and is available in such cases as ${EPREFIX}. EPREFIX
+      does not contain a trailing slash, therefore an absent offset is
+      represented by the empty string. Do not modify this variable.</dd>
+  <dt id="S"><a class="permalink" href="#S"><b>S =
+    <i>&quot;${WORKDIR}/${P}&quot;</i></b></a></dt>
+  <dd>Contains the path to the temporary <i>build directory</i>. This variable
+      is used by the functions <i>src_compile</i> and <i>src_install</i>. Both
+      are executed with <i>S</i> as the current directory. This variable may be
+      modified to match the extraction directory of a tarball for the
+    package.</dd>
+  <dt id="T"><a class="permalink" href="#T"><b>T =
+    <i>&quot;${PORTAGE_TMPDIR}/portage/${CATEGORY}/${PF}/temp&quot;</i></b></a></dt>
+  <dd>Contains the path to a <i>temporary directory</i>. You may use this for
+      whatever you like.</dd>
+  <dt id="D"><a class="permalink" href="#D"><b>D =
+    <i>&quot;${PORTAGE_TMPDIR}/portage/${CATEGORY}/${PF}/image/&quot;</i></b></a></dt>
+  <dd>Contains the path to the temporary <i>install directory</i>. Every write
+      operation that does not involve the helper tools and functions (found
+      below) should be prefixed with ${D}. Beginning with <b>EAPI 3</b>, the
+      offset prefix often needs to be taken into account here, for which the
+      variable ${ED} is provided (see below). Note that with <b>EAPI 7</b>, any
+      trailing slash contained in this path will be automatically removed for
+      ease of concatenating paths within ebuilds. Do not modify this
+    variable.</dd>
+  <dt id="ED"><a class="permalink" href="#ED"><b>ED =
+    <i>&quot;${PORTAGE_TMPDIR}/portage/${CATEGORY}/${PF}/image/${EPREFIX}/&quot;</i></b></a></dt>
+  <dd>Beginning with <b>EAPI 3</b>, contains the path
+      &quot;${D%/}${EPREFIX}/&quot; for convenience purposes. For EAPI values
+      prior to <b>EAPI 3</b> which do not support ED, helpers use <b>D</b> where
+      they would otherwise use ED. Note that with <b>EAPI 7</b>, any trailing
+      slash contained in this path will be automatically removed for ease of
+      concatenating paths within ebuilds. Do not modify this variable.</dd>
+  <dt id="MERGE_TYPE"><a class="permalink" href="#MERGE_TYPE"><b>MERGE_TYPE</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, the MERGE_TYPE variable can be used to query
+      the current merge type. This variable will contain one of the following
+      possible values:
+    <p class="Pp"></p>
+  </dd>
+</dl>
+<div class="Bd-indent">
+<table class="tbl">
+  <tr>
+    <td>Value</td>
+    <td>Meaning</td>
+  </tr>
+  <tr>
+  </tr>
+  <tr>
+    <td>binary</td>
+    <td>previously-built which is scheduled for merge</td>
+  </tr>
+  <tr>
+    <td>buildonly</td>
+    <td>source-build which is not scheduled for merge</td>
+  </tr>
+  <tr>
+    <td>source</td>
+    <td>source-build which is scheduled for merge</td>
+  </tr>
+</table>
+</div>
+<dl class="Bl-tag">
+  <dt id="PROVIDES_EXCLUDE"><a class="permalink" href="#PROVIDES_EXCLUDE"><b>PROVIDES_EXCLUDE
+    = <i>[space delimited list of fnmatch patterns]</i></b></a></dt>
+  <dd>Sonames and file paths matched by these fnmatch patterns will be excluded
+      during generation of <b>PROVIDES</b> metadata (see <b>portage</b>(5)).
+      Patterns are delimited by whitespace, and it is possible to create
+      patterns containing quoted whitespace.</dd>
+  <dt id="PORTAGE_LOG_FILE"><a class="permalink" href="#PORTAGE_LOG_FILE"><b>PORTAGE_LOG_FILE</b></a></dt>
+  <dd>Contains the path of the build log. If <b>PORTAGE_LOGDIR</b> variable is
+      unset then PORTAGE_LOG_FILE=<i>&quot;${T}/build.log&quot;</i>.</dd>
+  <dt id="PORTAGE_SOCKS5_PROXY"><a class="permalink" href="#PORTAGE_SOCKS5_PROXY"><b>PORTAGE_SOCKS5_PROXY</b></a></dt>
+  <dd>Contains the UNIX socket path to SOCKSv5 proxy providing host network
+      access. Available only when running inside network-sandbox and a proxy is
+      available (see network-sandbox in <b>make.conf</b>(5)).</dd>
+  <dt id="REPLACED_BY_VERSION"><a class="permalink" href="#REPLACED_BY_VERSION"><b>REPLACED_BY_VERSION</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, the REPLACED_BY_VERSION variable can be used
+      in pkg_prerm and pkg_postrm to query the package version that is replacing
+      the current package. If there is no replacement package, the variable will
+      be empty, otherwise it will contain a single version number.</dd>
+  <dt id="REPLACING_VERSIONS"><a class="permalink" href="#REPLACING_VERSIONS"><b>REPLACING_VERSIONS</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, the REPLACING_VERSIONS variable can be used
+      in pkg_pretend, pkg_setup, pkg_preinst and pkg_postinst to query the
+      package version(s) that the current package is replacing. If there are no
+      packages to replace, the variable will be empty, otherwise it will contain
+      a space-separated list of version numbers corresponding to the package
+      version(s) being replaced. Typically, this variable will not contain more
+      than one version, but according to PMS it can contain more.</dd>
+  <dt id="REQUIRES_EXCLUDE"><a class="permalink" href="#REQUIRES_EXCLUDE"><b>REQUIRES_EXCLUDE
+    = <i>[space delimited list of fnmatch patterns]</i></b></a></dt>
+  <dd>Sonames and file paths matched by these fnmatch patterns will be excluded
+      during generation of <b>REQUIRES</b> metadata (see <b>portage</b>(5)).
+      Patterns are delimited by whitespace, and it is possible to create
+      patterns containing quoted whitespace.</dd>
+  <dt id="ROOT"><a class="permalink" href="#ROOT"><b>ROOT =
+    <i>&quot;/&quot;</i></b></a></dt>
+  <dd>Please note an important recent change regarding the ROOT variable -- in
+      <b>EAPI 7</b> ebuilds, this variable will default to &quot;&quot; rather
+      than the traditional &quot;/&quot; within ebuilds when pointing to the
+      root filesystem, and when set to a non-root path this variable will never
+      contain a trailing slash. This has the added convenience of eliminating
+      the need to specify &quot;${ROOT%/}&quot; when concatenating paths, making
+      the use of ROOT more elegant. This applies to the variables EROOT, D and
+      ED as well. Please make note that this will mean that ebuilds must use
+      different logic in conditionals to determine if they are installing to the
+      root filesystem -- use [[ &quot;$ROOT&quot; == &quot;&quot; ]] instead of
+      [[ &quot;$ROOT&quot; == &quot;/&quot; ]].
+    <p class="Pp">Contains the path that portage should use as the root of the
+        live filesystem. When packages wish to make changes to the live
+        filesystem, they should do so in the tree prefixed by ${ROOT}. Often the
+        offset prefix needs to be taken into account here, for which the
+        variable ${EROOT} is provided (see below). Do not modify this
+      variable.</p>
+  </dd>
+  <dt id="EROOT"><a class="permalink" href="#EROOT"><b>EROOT =
+    <i>&quot;${ROOT%/}${EPREFIX}/&quot;</i></b></a></dt>
+  <dd>Beginning with <b>EAPI 3</b>, contains &quot;${ROOT%/}${EPREFIX}/&quot;
+      for convenience purposes. Do not modify this variable. Also see the
+      important note regarding ROOT with <b>EAPI 7</b>, above. As with ROOT,
+      EROOT will be defined as &quot;&quot; when set to the root filesystem and
+      never have a trailing slash within an ebuild.</dd>
+  <dt id="BROOT"><a class="permalink" href="#BROOT"><b>BROOT =
+    <i>&quot;${EPREFIX}&quot;</i></b></a></dt>
+  <dd>Beginning with <b>EAPI 7</b>, the absolute path to the root directory
+      containing build dependencies satisfied by BDEPEND, typically executable
+      build tools. This includes any applicable offset prefix. Do not modify
+      this variable.</dd>
+  <dt><b>DESCRIPTION = <i>&quot;A happy little package&quot;</i></b></dt>
+  <dd>Should contain a short description of the package.</dd>
+  <dt id="EAPI"><a class="permalink" href="#EAPI"><b>EAPI =
+    <i>&quot;0&quot;</i></b></a></dt>
+  <dd>Defines the ebuild API version to which this package conforms. If not
+      defined then it defaults to &quot;0&quot;. If portage does not recognize
+      the EAPI value then it will mask the package and refuse to perform any
+      operations with it since this means that a newer version of portage needs
+      to be installed first. For maximum backward compatibility, a package
+      should conform to the lowest possible EAPI. Note that anyone who uses the
+      <b>ebuild</b>(1) command with this package will be required to have a
+      version of portage that recognizes the EAPI to which this package
+      conforms.</dd>
+  <dt id="SRC_URI"><a class="permalink" href="#SRC_URI"><b>SRC_URI =
+    <i>&quot;https://example.com/path/${P}.tar.gz&quot;</i></b></a></dt>
+  <dd>Contains a list of URIs for the required source files. It can contain
+      multiple URIs for a single source file. The list is processed in order if
+      the file was not found on any of the <i>GENTOO_MIRRORS</i>. Beginning with
+      <b>EAPI 2</b>, the output file name of a given URI may be customized with
+      a &quot;-&gt;&quot; operator on the right hand side, followed by the
+      desired output file name. All tokens, including the operator and output
+      file name, should be separated by whitespace.</dd>
+  <dt id="HOMEPAGE"><a class="permalink" href="#HOMEPAGE"><b>HOMEPAGE =
+    <i>&quot;https://example.com/&quot;</i></b></a></dt>
+  <dd>Should contain a list of URIs for the sources main sites and other further
+      package dependent information.</dd>
+  <dt id="KEYWORDS"><a class="permalink" href="#KEYWORDS"><b>KEYWORDS =
+    <i>[-~][x86,ppc,sparc,mips,alpha,arm,hppa,...]</i></b></a></dt>
+  <dd></dd>
+</dl>
+<p class="Pp">KEYWORDS works in conjunction with ACCEPT_KEYWORDS (see
+    <b>make.conf</b>(5)) to implement a system of creating sets of different
+    types of packages which can then be masked or unmasked en masse. In the
+    Gentoo Linux project, they are used by the Gentoo arch teams to define what
+    ebuilds are included in a particular CPU architecture's set of stable and
+    unstable unmasked packages.</p>
+<p class="Pp">Here's how they work. For purposes of explanation, let's assume
+    you have a stable x86-64bit system, typically referred to as
+    &quot;amd64&quot;. ARCH would be defined as &quot;amd64&quot;. If you were
+    using the stable build of Gentoo Linux, then ACCEPT_KEYWORDS would be set to
+    &quot;amd64&quot; via profiles. Any ebuild that then has &quot;amd64&quot;
+    in KEYWORDS will be unmasked by default.</p>
+<p class="Pp">On an &quot;unstable&quot; amd64 system, ACCEPT_KEYWORDS will be
+    set to &quot;amd64 ~amd64&quot;, with the tilde denoting
+    &quot;unstable.&quot; Then, if an ebuild has <i>either</i> &quot;amd64&quot;
+    or &quot;~amd64&quot; in KEYWORDS, it will be keyword unmasked by default on
+    that system. Similarly, if an ebuild is known to not be compatible with a
+    particular architecture, the &quot;-&quot; prefix ( i.e. &quot;-amd64&quot;)
+    setting can be specified to mask it only on that arch.</p>
+<p class="Pp">If you are developing ebuilds for Gentoo Linux, there are certain
+    policies regarding KEYWORDS that you are expected to follow in order to
+    align with Gentoo's arch team workflow. The most important policies are
+    listed below:</p>
+<div class="Bd-indent">
+<ul class="Bl-bullet">
+  <li>If you do not know if an ebuild runs under a particular arch, then do not
+      specify it in KEYWORDS. It will then be masked by default on that
+      architecture.</li>
+  <li>If the ebuild is known not to work on an arch, disable that arch in
+      KEYWORDS. This would be done by specifying &quot;-ppc&quot;, for example.
+      This will ensure that it is explicitly keyword-masked for that
+      architecture.</li>
+  <li>When submitting an ebuild to Gentoo Linux, it is the project policy to
+      only have &quot;~arch&quot; set in KEYWORDS for the architecture for which
+      it has been successfully tested, and no more. As the ebuild receives more
+      testing, Gentoo arch teams will gradually expand the KEYWORDS settings to
+      &quot;bump&quot; the package to unstable, and possibly stable.
+    <p class="Pp">It is possible to customize the behavior of ACCEPT_KEYWORDS
+        and KEYWORDS on a per-package basis using package.accept_keywords and
+        package.keywords files in profiles. See <b>portage</b>(5) for more
+        information on using these files.</p>
+  </li>
+</ul>
+</div>
+<p class="Pp">Note that while other Gentoo-based projects have KEYWORDS and
+    ACCEPT_KEYWORDS, they likely will not have exactly the same policies
+    regarding their use. Therefore, it is necessary that you research their
+    specific policies and how they differ from Gentoo.
+  <br/>
+</p>
+<dl class="Bl-tag">
+  <dt id="SLOT"><a class="permalink" href="#SLOT"><b>SLOT</b></a></dt>
+  <dd>This sets the SLOT for packages that may need to have multiple versions
+      co-exist. By default you should set <b>SLOT</b>=&quot;0&quot;. If you are
+      unsure, then do not fiddle with this until you seek some guidance from
+      some guru. This value should <i>NEVER</i> be left undefined.
+    <p class="Pp">Beginning with <b>EAPI 5</b>, the SLOT variable may contain an
+        optional sub-slot part that follows the regular slot and is delimited by
+        a / character. The sub-slot must be a valid slot name. The sub-slot is
+        used to represent cases in which an upgrade to a new version of a
+        package with a different sub-slot may require dependent packages to be
+        rebuilt. When the sub-slot part is omitted from the SLOT definition, the
+        package is considered to have an implicit sub-slot which is equal to the
+        regular slot. Refer to the <b>Atom Slot</b> <b>Operators</b> section for
+        more information about sub-slot usage.</p>
+  </dd>
+  <dt id="LICENSE"><a class="permalink" href="#LICENSE"><b>LICENSE</b></a></dt>
+  <dd>This should be a space delimited list of licenses that the package falls
+      under. This <b>_must_</b> be set to a matching license in
+      /var/db/repos/gentoo/licenses/. If the license does not exist in the
+      repository yet, you must add it first.</dd>
+  <dt id="IUSE"><a class="permalink" href="#IUSE"><b>IUSE</b></a></dt>
+  <dd>This should be a list of any and all USE flags that are leveraged within
+      your build script. The only USE flags that should not be listed here are
+      arch related flags (see <b>KEYWORDS</b>). Beginning with <b>EAPI 1</b>, it
+      is possible to prefix flags with + or - in order to create default
+      settings that respectively enable or disable the corresponding <b>USE</b>
+      flags. For details about <b>USE</b> flag stacking order, refer to the
+      <b>USE_ORDER</b> variable in <b>make.conf</b>(5). Given the default
+      <b>USE_ORDER</b> setting, negative IUSE default settings are effective
+      only for negation of repo-level USE settings, since profile and user
+      configuration settings override them.</dd>
+  <dt id="IUSE_RUNTIME"><a class="permalink" href="#IUSE_RUNTIME"><b>IUSE_RUNTIME</b></a></dt>
+  <dd>A list of the <b>IUSE</b> flags (without + or - prefixes) that only
+      control optional runtime dependencies, as described in GLEP 62.
+    <p class="Pp">Flags listed in <b>IUSE_RUNTIME</b> must also be listed in
+        <b>IUSE</b>. They may be referenced in <b>RDEPEND</b>, <b>PDEPEND</b>,
+        and <b>REQUIRED_USE</b>, but not in phase functions, <b>DEPEND</b>,
+        <b>BDEPEND</b>, <b>IDEPEND</b>, <b>LICENSE</b>, <b>PROPERTIES</b>,
+        <b>RESTRICT</b>, or <b>SRC_URI</b>. Other packages may depend on these
+        flags being enabled, but must not depend on them being disabled;
+        <b>emerge</b>(1) does not check this. Package managers that do not
+        support <b>IUSE_RUNTIME</b> treat these flags as regular USE flags.</p>
+    <p class="Pp">This variable is experimental. It is not part of any approved
+        EAPI and is supported in <b>EAPI 10-pre</b>, or in any EAPI with
+        <i>iuse-runtime</i> in <b>FEATURES</b> (see <b>make.conf</b>(5)).</p>
+  </dd>
+  <dt id="DEPEND"><a class="permalink" href="#DEPEND"><b>DEPEND</b></a></dt>
+  <dd>This should contain a list of all packages that are required for the
+      program to compile (aka <i>buildtime</i> dependencies). These are usually
+      libraries and headers.
+    <p class="Pp">Starting from <b>EAPI 7</b>, tools should go into the
+        <b>BDEPEND</b> variable instead, as <b>DEPEND</b> will only be installed
+        into the system being built and hence cannot be executed when
+        cross-compiling.</p>
+    <p class="Pp">You may use the syntax described above in the
+        <b>Dependencies</b> section.</p>
+  </dd>
+  <dt id="RDEPEND"><a class="permalink" href="#RDEPEND"><b>RDEPEND</b></a></dt>
+  <dd>This should contain a list of all packages that are required for this
+      program to run (aka <i>runtime</i> dependencies). These are usually
+      libraries.
+    <p class="Pp">In <b>EAPI 3</b> or earlier, if this is not set, then it
+        defaults to the value of <b>DEPEND</b>. In <b>EAPI 4</b> or later,
+        <b>RDEPEND</b> will never be implicitly set.</p>
+    <p class="Pp">You may use the syntax described above in the
+        <b>Dependencies</b> section.</p>
+  </dd>
+  <dt id="BDEPEND"><a class="permalink" href="#BDEPEND"><b>BDEPEND</b></a></dt>
+  <dd>This should contain a list of all packages that are required to be
+      executable during compilation of this program (aka <i>native build</i>
+      dependencies). These are usually tools, like interpreters or
+      (cross-)compilers. They will be installed into the system performing the
+      build.
+    <p class="Pp">This variable was formally introduced in <b>EAPI 7</b> but was
+        previously known as <b>HDEPEND</b> in the experimental <b>EAPI
+        5-hdepend</b>.</p>
+    <p class="Pp">You may use the syntax described above in the
+        <b>Dependencies</b> section.</p>
+  </dd>
+  <dt id="IDEPEND"><a class="permalink" href="#IDEPEND"><b>IDEPEND</b></a></dt>
+  <dd>This should contain a list of all packages that are required to be
+      executable during merging of this package (aka <i>native install-time</i>
+      dependencies). These are usually post-install tooling, like cache
+      generators. They will be installed into the system performing the merge.
+    <p class="Pp">This variable was introduced in <b>EAPI 8</b>.</p>
+    <p class="Pp">You may use the syntax described above in the
+        <b>Dependencies</b> section.</p>
+  </dd>
+  <dt id="PDEPEND"><a class="permalink" href="#PDEPEND"><b>PDEPEND</b></a></dt>
+  <dd>This should contain a list of all packages that should be merged after
+      this one (aka <i>post</i> merge dependencies), but which may be installed
+      by the package manager at any time, if that is not possible.
+    <p class="Pp"><b>***WARNING***</b>
+      <br/>
+      Use this only as last resort to break cyclic dependencies!</p>
+    <p class="Pp">You may use the syntax described above in the
+        <b>Dependencies</b> section.</p>
+  </dd>
+  <dt id="REQUIRED_USE"><a class="permalink" href="#REQUIRED_USE"><b>REQUIRED_USE</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, the <b>REQUIRED_USE</b> variable can be used
+      to specify combinations of <b>USE</b> flags that are allowed or not
+      allowed. Elements can be nested when necessary.
+    <table class="tbl">
+      <tr>
+        <td>Behavior</td>
+        <td>Expression</td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td>If flag1 enabled then flag2 disabled</td>
+        <td>flag1? ( !flag2 )</td>
+      </tr>
+      <tr>
+        <td>If flag1 enabled then flag2 enabled</td>
+        <td>flag1? ( flag2 )</td>
+      </tr>
+      <tr>
+        <td>If flag1 disabled then flag2 enabled</td>
+        <td>!flag1? ( flag2 )</td>
+      </tr>
+      <tr>
+        <td>If flag1 disabled then flag2 disabled</td>
+        <td>!flag1? ( !flag2 )</td>
+      </tr>
+      <tr>
+        <td>Must enable any one or more (inclusive or)</td>
+        <td>|| ( flag1 flag2 flag3 )</td>
+      </tr>
+      <tr>
+        <td>Must enable exactly one but not more (exclusive or)</td>
+        <td>^^ ( flag1 flag2 flag3 )</td>
+      </tr>
+      <tr>
+        <td>May enable at most one (EAPI 5 or later)</td>
+        <td>?? ( flag1 flag2 flag3 )</td>
+      </tr>
+    </table>
+  </dd>
+  <dt id="MASKED_USE"><a class="permalink" href="#MASKED_USE"><b>MASKED_USE</b></a></dt>
+  <dd>The <b>MASKED_USE</b> variable can be used to specify <b>USE</b> flags
+      that are only meaningful for some settings of other <b>USE</b> flags. It
+      consists of flag names inside of <b>USE</b> conditional groups, which can
+      be nested when necessary. A flag is masked when the conditionals around it
+      are satisfied:
+    <table class="tbl">
+      <tr>
+        <td>Behavior</td>
+        <td>Expression</td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td>If flag1 disabled then flag2 masked</td>
+        <td>!flag1? ( flag2 )</td>
+      </tr>
+      <tr>
+        <td>If flag1 enabled then flag2 masked</td>
+        <td>flag1? ( flag2 )</td>
+      </tr>
+    </table>
+    <p class="Pp">For example, a package that only uses Python for its optional
+        Perforce support can declare that no Python implementation is selected
+        without it:</p>
+    <p class="Pp"></p>
+    <pre>	IUSE=&quot;perforce python_single_target_python3_13&quot;
+	MASKED_USE=&quot;!perforce? ( python_single_target_python3_13 )&quot;</pre>
+    <p class="Pp">A masked flag behaves like one that is masked by
+        <b>use.mask</b> in the profile (see <b>portage</b>(5)): it is disabled
+        regardless of the user's configuration. Changing the user's setting of a
+        masked flag therefore does not cause <b>emerge --newuse</b> to rebuild
+        the package, and does not prevent the use of a binary package. A package
+        that was installed with the flag enabled, before the ebuild masked it,
+        is rebuilt once.</p>
+    <p class="Pp">The conditionals are evaluated against the <b>USE</b> settings
+        before anything is masked, so masking a flag does not satisfy other
+        conditionals in <b>MASKED_USE</b>. To mask flag3 together with flag2,
+        write <b>!flag1? ( flag2 flag3 )</b> rather than relying on <b>!flag2? (
+        flag3 )</b>. <b>REQUIRED_USE</b> is checked after <b>MASKED_USE</b> has
+        been applied.</p>
+    <p class="Pp">The flags must be listed in <b>IUSE</b>, and the operators of
+        <b>REQUIRED_USE</b> are not allowed. Values set by eclasses
+      accumulate.</p>
+    <p class="Pp">This variable is experimental. It is not part of any approved
+        EAPI and is supported in <b>EAPI 10-pre</b>, or in any EAPI with
+        <i>masked-use</i> in <b>FEATURES</b> (see <b>make.conf</b>(5)).</p>
+  </dd>
+  <dt id="RESTRICT"><a class="permalink" href="#RESTRICT"><b>RESTRICT</b></a></dt>
+  <dd>This should be a space delimited list of portage features to restrict. You
+      may use conditional syntax to vary restrictions as seen above in
+    DEPEND.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="binchecks"><a class="permalink" href="#binchecks"><i>binchecks</i></a></dt>
+  <dd>Disable all QA checks for binaries. This should ONLY be used in packages
+      for which binary checks make no sense (linux-headers and kernel-sources,
+      for example, can safely be skipped since they have no binaries). If the
+      binary checks need to be skipped for other reasons (such as proprietary
+      binaries), see the <b>QA CONTROL VARIABLES</b> section for more specific
+      exemptions.</dd>
+  <dt id="bindist"><a class="permalink" href="#bindist"><i>bindist</i></a></dt>
+  <dd>Distribution of built packages is restricted.</dd>
+  <dt id="dedupdebug"><a class="permalink" href="#dedupdebug"><i>dedupdebug</i></a></dt>
+  <dd>Disables dedupdebug for specific packages.</dd>
+  <dt id="fetch"><a class="permalink" href="#fetch"><i>fetch</i></a></dt>
+  <dd>like <i>mirror</i> but the files will not be fetched via <b>SRC_URI</b>
+      either.</dd>
+  <dt id="installsources"><a class="permalink" href="#installsources"><i>installsources</i></a></dt>
+  <dd>Disables installsources for specific packages. This is for packages with
+      binaries that are not compatible with debugedit.</dd>
+  <dt id="mirror"><a class="permalink" href="#mirror"><i>mirror</i></a></dt>
+  <dd>files in <b>SRC_URI</b> will not be downloaded from the
+      <b>GENTOO_MIRRORS</b>.</dd>
+  <dt id="network"><a class="permalink" href="#network"><i>network-sandbox</i></a></dt>
+  <dd>Disables the network namespace for specific packages. Should not be used
+      in the main Gentoo tree.</dd>
+  <dt id="preserve"><a class="permalink" href="#preserve"><i>preserve-libs</i></a></dt>
+  <dd>Disables preserve-libs for specific packages. Note than when a package is
+      merged, RESTRICT=preserve-libs applies if either the new instance or the
+      old instance sets RESTRICT=preserve-libs.</dd>
+  <dt id="primaryuri"><a class="permalink" href="#primaryuri"><i>primaryuri</i></a></dt>
+  <dd>fetch from URIs in <b>SRC_URI</b> before <b>GENTOO_MIRRORS</b>.</dd>
+  <dt id="splitdebug"><a class="permalink" href="#splitdebug"><i>splitdebug</i></a></dt>
+  <dd>Disables splitdebug for specific packages. This is for packages with
+      binaries that trigger problems with splitdebug, such as file-collisions
+      between symlinks in /usr/lib/debug/.build-id (triggered by bundled
+      libraries).</dd>
+  <dt id="strip"><a class="permalink" href="#strip"><i>strip</i></a></dt>
+  <dd>final binaries/libraries will not be stripped of debug symbols.</dd>
+  <dt id="test"><a class="permalink" href="#test"><i>test</i></a></dt>
+  <dd>do not run src_test even if user has <b>FEATURES</b>=test.</dd>
+  <dt id="userpriv"><a class="permalink" href="#userpriv"><i>userpriv</i></a></dt>
+  <dd>Disables userpriv for specific packages.</dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="PROPERTIES"><a class="permalink" href="#PROPERTIES"><b>PROPERTIES</b></a></dt>
+  <dd>A space delimited list of properties, with conditional syntax
+    support.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="interactive"><a class="permalink" href="#interactive"><i>interactive</i></a></dt>
+  <dd>One or more ebuild phases will produce a prompt that requires user
+      interaction.</dd>
+  <dt id="live"><a class="permalink" href="#live"><i>live</i></a></dt>
+  <dd>The package uses live source code that may vary each time that the package
+      is installed.</dd>
+  <dt id="test_network"><a class="permalink" href="#test_network"><i>test_network</i></a></dt>
+  <dd>The package manager may run tests that require an internet connection,
+      even if the ebuild has <i>RESTRICT=test</i>.</dd>
+  <dt id="test_privileged"><a class="permalink" href="#test_privileged"><i>test_privileged</i></a></dt>
+  <dd>The package manager may run tests that require superuser permissions, even
+      if the ebuild has <i>RESTRICT=test</i>.</dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="DOCS"><a class="permalink" href="#DOCS"><b>DOCS</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, an array or space-delimited list of
+      documentation files for the default src_install function to install using
+      dodoc. If undefined, a reasonable default list is used. See the
+      documentation for src_install below.</dd>
+  <dt id="PATCHES"><a class="permalink" href="#PATCHES"><b>PATCHES</b></a></dt>
+  <dd>Beginning with <b>EAPI 6</b>, an array of patches for applying in the
+      default <i>src_prepare</i> function using <i>eapply</i>.
+    <p class="Pp"></p>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="QA_Control_Variables:"><a class="permalink" href="#QA_Control_Variables:">QA
+  Control Variables:</a></h2>
+<dl class="Bl-tag">
+  <dt id="Usage"><a class="permalink" href="#Usage"><b>Usage Notes</b></a></dt>
+  <dd>Several QA variables are provided which allow an ebuild to manipulate some
+      of the QA checks performed by portage. Use of these variables in ebuilds
+      should be kept to an absolute minimum otherwise they defeat the purpose of
+      the QA checks, and their use is subject to agreement of the QA team. They
+      are primarily intended for use by ebuilds that install closed-source
+      binary objects that cannot be altered.
+    <p class="Pp">Note that objects that violate these rules may fail on some
+        architectures.</p>
+  </dd>
+  <dt id="QA_AM_MAINTAINER_MODE"><a class="permalink" href="#QA_AM_MAINTAINER_MODE"><b>QA_AM_MAINTAINER_MODE</b></a></dt>
+  <dd>This should contain a list of lines containing automake missing --run
+      commands. The lines may contain regular expressions with escape-quoted
+      special characters.</dd>
+  <dt id="QA_CONFIG_IMPL_DECL_SKIP"><a class="permalink" href="#QA_CONFIG_IMPL_DECL_SKIP"><b>QA_CONFIG_IMPL_DECL_SKIP</b></a></dt>
+  <dd>This should contain a list of function names to ignore when checking for
+      <i>-Wimplicit-function-declaration</i> in configure logs. This should only
+      be used for false positives.</dd>
+  <dt id="QA_CONFIGURE_OPTIONS"><a class="permalink" href="#QA_CONFIGURE_OPTIONS"><b>QA_CONFIGURE_OPTIONS</b></a></dt>
+  <dd>This should contain a list of configure options which trigger warnings
+      about unrecognized options. The options may contain regular expressions
+      with escape-quoted special characters.</dd>
+  <dt id="QA_DESKTOP_FILE"><a class="permalink" href="#QA_DESKTOP_FILE"><b>QA_DESKTOP_FILE</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of desktop files which should not be validated. The paths may contain
+      regular expressions with escape-quoted special characters.</dd>
+  <dt id="QA_MULTILIB_PATHS"><a class="permalink" href="#QA_MULTILIB_PATHS"><b>QA_MULTILIB_PATHS</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of files that should be ignored for the multilib-strict checks. The paths
+      may contain regular expressions with escape-quoted special
+    characters.</dd>
+  <dt id="QA_PKGCONFIG_VERSION"><a class="permalink" href="#QA_PKGCONFIG_VERSION"><b>QA_PKGCONFIG_VERSION</b></a></dt>
+  <dd>If set, then portage verifies that all pkg-config .pc files have a Version
+      field with the value of QA_PKGCONFIG_VERSION. For example, set
+      <i>QA_PKGCONFIG_VERSION=${PV}</i> if your package is expected to install
+      all pkg-config .pc files with a Version field containing PV.</dd>
+  <dt id="QA_PREBUILT"><a class="permalink" href="#QA_PREBUILT"><b>QA_PREBUILT</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of files that are pre-built binaries. Paths listed here will be appended
+      to each of the QA_* variables listed below. The paths may contain
+      fnmatch-like patterns which will be internally translated to regular
+      expressions for the QA_* variables that support regular expressions
+      instead of fnmatch patterns. The translation mechanism simply replaces
+      &quot;*&quot; with &quot;.*&quot;.</dd>
+  <dt id="QA_DT_NEEDED"><a class="permalink" href="#QA_DT_NEEDED"><b>QA_DT_NEEDED</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of shared libraries that lack NEEDED entries. The paths may contain
+      regular expressions with escape-quoted special characters.</dd>
+  <dt id="QA_EXECSTACK"><a class="permalink" href="#QA_EXECSTACK"><b>QA_EXECSTACK</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of objects that require executable stack in order to run. The paths may
+      contain fnmatch patterns.
+    <p class="Pp">This variable is intended to be used on objects that truly
+        need executable stack (i.e. not those marked to need it which in fact do
+        not).</p>
+  </dd>
+  <dt id="QA_FLAGS_IGNORED"><a class="permalink" href="#QA_FLAGS_IGNORED"><b>QA_FLAGS_IGNORED</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of files that do not contain .GCC.command.line sections or contain .hash
+      sections. The paths may contain regular expressions with escape-quoted
+      special characters.
+    <p class="Pp">This variable is intended to be used on files of binary
+        packages which ignore CFLAGS, CXXFLAGS, FFLAGS, FCFLAGS, and LDFLAGS
+        variables.</p>
+  </dd>
+  <dt id="QA_PRESTRIPPED"><a class="permalink" href="#QA_PRESTRIPPED"><b>QA_PRESTRIPPED</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of files that contain pre-stripped binaries. The paths may contain regular
+      expressions with escape-quoted special characters.</dd>
+  <dt id="QA_SONAME"><a class="permalink" href="#QA_SONAME"><b>QA_SONAME</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of shared libraries that lack SONAMEs. The paths may contain regular
+      expressions with escape-quoted special characters.</dd>
+  <dt id="QA_SONAME_NO_SYMLINK"><a class="permalink" href="#QA_SONAME_NO_SYMLINK"><b>QA_SONAME_NO_SYMLINK</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of shared libraries that have SONAMEs but should not have a corresponding
+      SONAME symlink in the same directory. The paths may contain regular
+      expressions with escape-quoted special characters.</dd>
+  <dt id="QA_TEXTRELS"><a class="permalink" href="#QA_TEXTRELS"><b>QA_TEXTRELS</b></a></dt>
+  <dd>This variable can be set to a list of file paths, relative to the image
+      directory, of files that contain text relocations that cannot be
+      eliminated. The paths may contain fnmatch patterns.
+    <p class="Pp">This variable is intended to be used on closed-source binary
+        objects that cannot be altered.</p>
+  </dd>
+  <dt id="QA_WX_LOAD"><a class="permalink" href="#QA_WX_LOAD"><b>QA_WX_LOAD</b></a></dt>
+  <dd>This should contain a list of file paths, relative to the image directory,
+      of files that contain writable and executable segments. These are rare.
+      The paths may contain fnmatch patterns.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="PORTAGE_DECLARATIONS"><a class="permalink" href="#PORTAGE_DECLARATIONS">PORTAGE
+  DECLARATIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="inherit"><a class="permalink" href="#inherit"><b>inherit</b></a></dt>
+  <dd>Inherit is portage's maintenance of extra classes of functions that are
+      external to ebuilds and provided as inheritable capabilities and data.
+      They define functions and set data types as drop-in replacements,
+      expanded, and simplified routines for extremely common tasks to streamline
+      the build process. Call to inherit cannot depend on conditions which can
+      vary in given ebuild. Specification of the eclasses contains only their
+      name and not the <i>.eclass</i> extension. Also note that the inherit
+      statement must come before other variable declarations unless these
+      variables are used in global scope of eclasses.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="PHASE_FUNCTIONS"><a class="permalink" href="#PHASE_FUNCTIONS">PHASE
+  FUNCTIONS</a></h1>
+<dl class="Bl-tag">
+  <dt id="pkg_pretend"><a class="permalink" href="#pkg_pretend"><b>pkg_pretend</b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, this function can be defined in order to
+      check that miscellaneous requirements are met. It is called as early as
+      possible, before any attempt is made to satisfy dependencies. If the
+      function detects a problem then it should call eerror and die. The
+      environment (variables, functions, temporary directories, etc..) that is
+      used to execute pkg_pretend is not saved and therefore is not available in
+      phases that execute afterwards.</dd>
+  <dt id="pkg_nofetch"><a class="permalink" href="#pkg_nofetch"><b>pkg_nofetch</b></a></dt>
+  <dd>This function will be executed when the files in <b>SRC_URI</b> cannot be
+      fetched for any reason. If you turn on <i>fetch</i> in <b>RESTRICT</b>,
+      this is useful for displaying information to the user on *how* to obtain
+      said files. All you have to do is output a message and let the function
+      return. Do not end the function with a call to <b>die</b>.</dd>
+  <dt id="pkg_setup"><a class="permalink" href="#pkg_setup"><b>pkg_setup</b></a></dt>
+  <dd>This function can be used if the package needs specific setup actions or
+      checks to be performed before anything else.
+    <br/>
+    Initial working directory: $PORTAGE_TMPDIR</dd>
+  <dt id="src_unpack"><a class="permalink" href="#src_unpack"><b>src_unpack</b></a></dt>
+  <dd>This function is used to unpack all the sources in <i>A</i> to
+      <i>WORKDIR</i>. If not defined in the <i>ebuild script</i> it calls
+      <i>unpack ${A}</i>. Any patches and other pre configure/compile
+      modifications should be done here.
+    <br/>
+    Initial working directory: $WORKDIR</dd>
+  <dt id="src_prepare"><a class="permalink" href="#src_prepare"><b>src_prepare</b></a></dt>
+  <dd>All preparation of source code, such as application of patches, should be
+      done here. This function is supported beginning with <b>EAPI 2</b>.
+    <br/>
+    Initial working directory: $S</dd>
+  <dt id="src_configure"><a class="permalink" href="#src_configure"><b>src_configure</b></a></dt>
+  <dd>All necessary steps for configuration should be done here. This function
+      is supported beginning with <b>EAPI 2</b>.
+    <br/>
+    Initial working directory: $S</dd>
+  <dt id="src_compile"><a class="permalink" href="#src_compile"><b>src_compile</b></a></dt>
+  <dd>With less than <b>EAPI 2</b>, all necessary steps for both configuration
+      and compilation should be done here. Beginning with <b>EAPI 2</b>, only
+      compilation steps should be done here.
+    <br/>
+    Initial working directory: $S</dd>
+  <dt id="src_test"><a class="permalink" href="#src_test"><b>src_test</b></a></dt>
+  <dd>Run all package specific test cases. The default is to run &#x00B4;emake
+      check&#x00B4; followed &#x00B4;emake test&#x00B4;. Prior to <b>EAPI 5</b>,
+      the default src_test implementation will automatically pass the -j1 option
+      as the last argument to emake, and beginning with <b>EAPI 5</b> it will
+      allow the tests to run in parallel.
+    <br/>
+    Initial working directory: $S</dd>
+  <dt id="src_install"><a class="permalink" href="#src_install"><b>src_install</b></a></dt>
+  <dd>Should contain everything required to install the package in the temporary
+      <i>install directory</i>.
+    <br/>
+    Initial working directory: $S
+    <p class="Pp">Beginning with <b>EAPI 4</b>, if src_install is undefined then
+        the following default implementation is used:</p>
+    <p class="Pp"></p>
+    <pre>src_install() {
+<br/>
+    if [[ -f Makefile || -f GNUmakefile || -f makefile ]] ; then
+<br/>
+        emake DESTDIR=&quot;${D}&quot; install
+<br/>
+    fi
+<br/>
+    if ! declare -p DOCS &amp;&gt;/dev/null ; then
+<br/>
+        local d
+<br/>
+        for d in README* ChangeLog AUTHORS NEWS TODO CHANGES \
+<br/>
+                THANKS BUGS FAQ CREDITS CHANGELOG ; do
+<br/>
+            [[ -s &quot;${d}&quot; ]] &amp;&amp; dodoc &quot;${d}&quot;
+<br/>
+        done
+<br/>
+    elif [[ $(declare -p DOCS) == &quot;declare -a &quot;* ]] ; then
+<br/>
+        dodoc &quot;${DOCS[@]}&quot;
+<br/>
+    else
+<br/>
+        dodoc ${DOCS}
+<br/>
+    fi
+}</pre>
+  </dd>
+  <dt id="pkg_preinst"><a class="permalink" href="#pkg_preinst"><b>pkg_preinst
+    pkg_postinst</b></a></dt>
+  <dd>All modifications required on the live-filesystem before and after the
+      package is merged should be placed here. Also commentary for the user
+      should be listed here as it will be displayed last.
+    <br/>
+    Initial working directory: $PWD</dd>
+  <dt id="pkg_prerm"><a class="permalink" href="#pkg_prerm"><b>pkg_prerm
+    pkg_postrm</b></a></dt>
+  <dd>Like the pkg_*inst functions but for unmerge.
+    <br/>
+    Initial working directory: $PWD</dd>
+  <dt id="pkg_config"><a class="permalink" href="#pkg_config"><b>pkg_config</b></a></dt>
+  <dd>This function should contain optional basic configuration steps.
+    <br/>
+    Initial working directory: $PWD
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="HELPER_FUNCTIONS"><a class="permalink" href="#HELPER_FUNCTIONS">HELPER
+  FUNCTIONS</a></h1>
+<section class="Ss">
+<h2 class="Ss" id="Phases:"><a class="permalink" href="#Phases:">Phases:</a></h2>
+<dl class="Bl-tag">
+  <dt id="default"><a class="permalink" href="#default"><b>default</b></a></dt>
+  <dd>Calls the default phase function implementation for the currently
+      executing phase. This function is supported beginning with <b>EAPI
+    2</b>.</dd>
+  <dt id="default_*"><a class="permalink" href="#default_*"><b>default_*</b></a></dt>
+  <dd>Beginning with <b>EAPI 2</b>, the default pkg_nofetch and src_* phase
+      functions are accessible via a function having a name that begins with
+      default_ and ends with the respective phase function name. For example, a
+      call to a function with the name default_src_compile is equivalent to a
+      call to the default src_compile implementation.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+<div class="Bd-indent">
+<table class="tbl">
+  <tr>
+    <td>Default Phase Functions</td>
+  </tr>
+  <tr>
+  </tr>
+  <tr>
+    <td>default_pkg_nofetch</td>
+  </tr>
+  <tr>
+    <td>default_src_unpack</td>
+  </tr>
+  <tr>
+    <td>default_src_prepare</td>
+  </tr>
+  <tr>
+    <td>default_src_configure</td>
+  </tr>
+  <tr>
+    <td>default_src_compile</td>
+  </tr>
+  <tr>
+    <td>default_src_test</td>
+  </tr>
+</table>
+</div>
+<p class="Pp"></p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="General:"><a class="permalink" href="#General:">General:</a></h2>
+<dl class="Bl-tag">
+  <dt id="pipestatus"><a class="permalink" href="#pipestatus"><b>pipestatus
+    <i>[-v]</i></b></a></dt>
+  <dd>Since <b>EAPI 9</b>: Checks the PIPESTATUS array, i.e., the exit status of
+      the command(s) in the most recently executed foreground pipeline. Returns
+      the last non-zero-element of PIPESTATUS, or zero if all are zero. If
+      called with option -v, also outputs the PIPESTATUS array. In its simplest
+      form it can be called like this:</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="Example:"><a class="permalink" href="#Example:"><i>Example:</i></a></dt>
+  <dd>
+    <pre>foo | bar
+pipestatus || die</pre>
+  </dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>Using the -v option allows to save the value of the PIPESTATUS array for
+      later diagnostics:</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="Example:~2"><a class="permalink" href="#Example:~2"><i>Example:</i></a></dt>
+  <dd>
+    <pre>local status
+foo | bar
+status=$(pipestatus -v) || die &quot;foo | bar failed, PIPESTATUS: ${status}&quot;</pre>
+  </dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>Note that pipestatus must be the next command following the pipeline. In
+      particular, the &quot;local status&quot; declaration must be before the
+      pipeline, otherwise it would reset PIPESTATUS.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="assert"><a class="permalink" href="#assert"><b>assert
+    <i>[reason]</i></b></a></dt>
+  <dd>Until <b>EAPI 8</b>. Checks the value of the shell's PIPESTATUS array
+      variable, and if any component is non-zero (indicating failure), calls die
+      with <i>reason</i> as a failure message.</dd>
+  <dt id="die"><a class="permalink" href="#die"><b>die
+    <i>[reason]</i></b></a></dt>
+  <dd>Causes the current emerge process to be aborted. The final display will
+      include <i>reason</i>.
+    <p class="Pp">Beginning with <b>EAPI 4</b>, all helpers automatically call
+        <b>die</b> whenever some sort of error occurs. Helper calls may be
+        prefixed with the <b>nonfatal</b> helper in order to prevent errors from
+        being fatal.</p>
+  </dd>
+  <dt id="nonfatal"><a class="permalink" href="#nonfatal"><b>nonfatal
+    <i>&lt;helper&gt;</i></b></a></dt>
+  <dd>Execute <i>helper</i> and <i>do not</i> call die if it fails. The
+      <b>nonfatal</b> helper is available beginning with <b>EAPI 4</b>.</dd>
+  <dt id="use"><a class="permalink" href="#use"><b>use <i>&lt;USE
+    item&gt;</i></b></a></dt>
+  <dd>If <i>USE item</i> is in the <b>USE</b> variable, the function will
+      silently return 0 (aka shell true). If <i>USE item</i> is not in the
+      <b>USE</b> variable, the function will silently return 1 (aka shell
+      false). <b>usev</b> is a verbose version of <b>use</b>.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="Example:~3"><a class="permalink" href="#Example:~3"><i>Example:</i></a></dt>
+  <dd>
+    <pre>if use gnome ; then
+	guiconf=&quot;--enable-gui=gnome --with-x&quot;
+elif use gtk ; then
+	guiconf=&quot;--enable-gui=gtk --with-x&quot;
+elif use X ; then
+	guiconf=&quot;--enable-gui=athena --with-x&quot;
+else
+	# No gui version will be built
+	guiconf=&quot;&quot;
+fi</pre>
+  </dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="usev"><a class="permalink" href="#usev"><b>usev <i>&lt;USE
+    item&gt;</i></b></a></dt>
+  <dd>Like <b>use</b>, but also echoes <i>USE item</i> when <b>use</b> returns
+      true.</dd>
+  <dt id="usex"><a class="permalink" href="#usex"><b>usex <i>&lt;USE
+    flag&gt;</i> <i>[true output]</i> <i>[false output]</i> <i>[true suffix]</i>
+    <i>[false suffix]</i></b></a></dt>
+  <dd>If USE flag is set, echo [true output][true suffix] (defaults to
+      &quot;yes&quot;), otherwise echo [false output][false suffix] (defaults to
+      &quot;no&quot;). The usex helper is available beginning with <b>EAPI
+      5</b>.</dd>
+  <dt id="use_with"><a class="permalink" href="#use_with"><b>use_with <i>&lt;USE
+    item&gt;</i> <i>[configure name]</i> <i>[configure opt]</i></b></a></dt>
+  <dd>Useful for creating custom options to pass to a configure script. If
+      <i>USE</i> <i>item</i> is in the <b>USE</b> variable and a <i>configure
+      opt</i> is specified, then the string <i>--with-[configure
+      name]=[configure opt]</i> will be echoed. If <i>configure opt</i> is not
+      specified, then just <i>--with-[configure name]</i> will be echoed. If
+      <i>USE item</i> is not in the <b>USE</b> variable, then the string
+      <i>--without-[configure name]</i> will be echoed. If <i>configure name</i>
+      is not specified, then <i>USE item</i> will be used in its place.
+      Beginning with <b>EAPI 4</b>, an empty <i>configure</i> <i>opt</i>
+      argument is recognized. In <b>EAPI 3</b> and earlier, an empty
+      <i>configure opt</i> argument is treated as if it weren't provided.</dd>
+</dl>
+<div class="Bd-indent">
+<dl class="Bl-tag">
+  <dt id="Examples:"><a class="permalink" href="#Examples:"><i>Examples:</i></a></dt>
+  <dd>
+    <pre>USE=&quot;opengl&quot;
+myconf=$(use_with opengl)
+(myconf now has the value &quot;--with-opengl&quot;)
+USE=&quot;jpeg&quot;
+myconf=$(use_with jpeg libjpeg)
+(myconf now has the value &quot;--with-libjpeg&quot;)
+USE=&quot;&quot;
+myconf=$(use_with jpeg libjpeg)
+(myconf now has the value &quot;--without-libjpeg&quot;)
+USE=&quot;sdl&quot;
+myconf=$(use_with sdl SDL all-plugins)
+(myconf now has the value &quot;--with-SDL=all-plugins&quot;)</pre>
+  </dd>
+</dl>
+</div>
+<dl class="Bl-tag">
+  <dt id="use_enable"><a class="permalink" href="#use_enable"><b>use_enable
+    <i>&lt;USE item&gt;</i> <i>[configure name]</i> <i>[configure
+    opt]</i></b></a></dt>
+  <dd>Same as <b>use_with</b> above, except that the configure options are
+      <i>--enable-</i> instead of <i>--with-</i> and <i>--disable-</i> instead
+      of <i>--without-</i>. Beginning with <b>EAPI 4</b>, an empty
+      <i>configure</i> <i>opt</i> argument is recognized. In <b>EAPI 3</b> and
+      earlier, an empty <i>configure opt</i> argument is treated as if it
+      weren't provided.</dd>
+  <dt id="has"><a class="permalink" href="#has"><b>has <i>&lt;item&gt;</i>
+    <i>&lt;item list&gt;</i></b></a></dt>
+  <dd>If <i>item</i> is in <i>item list</i>, then <b>has</b> returns 0.
+      Otherwise, 1 is returned. There is another version, <b>hasv</b>, that will
+      conditionally echo <i>item</i>.
+    <br/>
+    The <i>item list</i> is delimited by the <i>IFS</i> variable. This variable
+      has a default value of ' ', or a space. It is a <b>bash</b>(1)
+    setting.</dd>
+  <dt id="hasv"><a class="permalink" href="#hasv"><b>hasv <i>&lt;item&gt;</i>
+    <i>&lt;item list&gt;</i></b></a></dt>
+  <dd>Like <b>has</b>, but also echoes <i>item</i> when <b>has</b> returns true.
+      Banned in <b>EAPI 8</b>.</dd>
+  <dt id="has_version"><a class="permalink" href="#has_version"><b>has_version
+    <i>[-b]</i> <i>[-d]</i> <i>[-r]</i> <i>[--host-root]</i> <i>&lt;dependency
+    specification&gt;</i></b></a></dt>
+  <dd>Check to see if <i>&lt;dependency specification&gt;</i> is installed. The
+      parameter accepts all values that are acceptable in the <b>DEPEND</b>
+      variable. The function returns 0 if <i>&lt;dependency
+      specification&gt;</i> is installed, 1 otherwise. The package is searched
+      for in <b>ROOT</b> by default.
+    <p class="Pp">In <b>EAPI 5</b> and <b>EAPI 6</b>, the package is searched
+        for in the build host if the <i>--host-root</i> option is given.</p>
+    <p class="Pp">In <b>EAPI 7</b> and later, the confusing <i>--host-root</i>
+        option has been replaced with <i>-b</i>, which corresponds to a
+        dependency satisfied by <b>BDEPEND</b> in the build host. Similarly, the
+        <i>-d</i> option corresponds to <b>DEPEND</b> in <b>SYSROOT</b> and the
+        <i>-r</i> option corresponds to <b>RDEPEND</b> in <b>ROOT</b>.</p>
+  </dd>
+  <dt id="best_version"><a class="permalink" href="#best_version"><b>best_version
+    <i>[-b]</i> <i>[-d]</i> <i>[-r]</i> <i>[--host-root]</i> <i>&lt;package
+    name&gt;</i></b></a></dt>
+  <dd>This function will look up <i>package name</i> in the database of
+      currently installed packages and echo the &quot;best version&quot; of the
+      package that is found or nothing if no version is installed. The package
+      is searched for in <b>ROOT</b> by default. It accepts the same options as
+      <b>has_version</b>.
+    <p class="Pp">Example:</p>
+    <pre>	VERINS=&quot;$(best_version net-ftp/glftpd)&quot;
+	(VERINS now has the value &quot;net-ftp/glftpd-1.27&quot; if glftpd-1.27 is 	installed)</pre>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Output:"><a class="permalink" href="#Output:">Output:</a></h2>
+<dl class="Bl-tag">
+  <dt id="einfo"><a class="permalink" href="#einfo"><b>einfo <i>&quot;disposable
+    message&quot;</i></b></a></dt>
+  <dd>Same as <b>elog</b>, but should be used when the message isn't important
+      to the user (like progress or status messages during the build
+    process).</dd>
+  <dt id="elog"><a class="permalink" href="#elog"><b>elog <i>&quot;informative
+    message&quot;</i></b></a></dt>
+  <dd>If you need to display a message that you wish the user to read and take
+      notice of, then use <b>elog</b>. It works just like <b>echo</b>(1), but
+      adds a little more to the output so as to catch the user's eye. The
+      message will also be logged by portage for later review.</dd>
+  <dt id="ewarn"><a class="permalink" href="#ewarn"><b>ewarn <i>&quot;warning
+    message&quot;</i></b></a></dt>
+  <dd>Same as <b>einfo</b>, but should be used when showing a warning to the
+      user.</dd>
+  <dt id="eqawarn"><a class="permalink" href="#eqawarn"><b>eqawarn <i>&quot;QA
+    warning message&quot;</i></b></a></dt>
+  <dd>Same as <b>einfo</b>, but should be used when showing a QA warning to the
+      user.</dd>
+  <dt id="eerror"><a class="permalink" href="#eerror"><b>eerror <i>&quot;error
+    message&quot;</i></b></a></dt>
+  <dd>Same as <b>einfo</b>, but should be used when showing an error to the
+      user.</dd>
+  <dt id="ebegin"><a class="permalink" href="#ebegin"><b>ebegin <i>&quot;helpful
+    message&quot;</i></b></a></dt>
+  <dd>Like <b>einfo</b>, we output a <i>helpful message</i> and then hint that
+      the following operation may take some time to complete. Once the task is
+      finished, you need to call <b>eend</b>.</dd>
+  <dt id="eend"><a class="permalink" href="#eend"><b>eend <i>&lt;status&gt;</i>
+    <i>[&quot;error message&quot;]</i></b></a></dt>
+  <dd>Followup the <b>ebegin</b> message with an appropriate &quot;OK&quot; or
+      &quot;!!&quot; (for errors) marker. If <i>status</i> is non-zero, then the
+      additional <i>error</i> <i>message</i> is displayed.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Unpack:"><a class="permalink" href="#Unpack:">Unpack:</a></h2>
+<dl class="Bl-tag">
+  <dt id="unpack"><a class="permalink" href="#unpack"><b>unpack
+    <i>&lt;source&gt;</i> <i>[list of more sources]</i></b></a></dt>
+  <dd>This function uncompresses and/or untars a list of sources into the
+      current directory. The function will append <i>source</i> to the
+      <b>DISTDIR</b> variable.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Prepare:"><a class="permalink" href="#Prepare:">Prepare:</a></h2>
+<dl class="Bl-tag">
+  <dt id="eapply"><a class="permalink" href="#eapply"><b>eapply <i>[patch
+    options]</i> <i>&lt;files|directories&gt;</i></b></a></dt>
+  <dd>Applies patches to the <b>${WORKDIR}</b> with specified options. Default
+      patch level is <i>-p1</i>. If a directory specified, all patches from it
+      with <i>.patch</i> or <i>.diff</i> suffix are applied. This function is
+      available beginning with <b>EAPI 6</b>, replacing old
+      <b>epatch.eclass</b>(5) functions.</dd>
+  <dt id="eapply_user"><a class="permalink" href="#eapply_user"><b>eapply_user</b></a></dt>
+  <dd>Applies user-provided patches to the <b>${WORKDIR}</b> from Portage config
+      directory tree. For directory syntax and applying rules, see
+      <i>/etc/portage/patches/</i> section in <b>portage</b>(5). This function
+      is available beginning with <b>EAPI 6</b>, replacing old
+      <b>epatch.eclass</b>(5) functions.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Compile:"><a class="permalink" href="#Compile:">Compile:</a></h2>
+<dl class="Bl-tag">
+  <dt id="econf"><a class="permalink" href="#econf"><b>econf <i>[configure
+    options]</i></b></a></dt>
+  <dd>This is used as a replacement for configure. Performs:
+    <pre>${<i>ECONF_SOURCE</i>:-.}/configure \
+	${CBUILD:+--build=${CBUILD}} \
+	--datadir=&quot;${EPREFIX}&quot;/usr/share \
+	--host=${CHOST} \
+	--infodir=&quot;${EPREFIX}&quot;/usr/share/info \
+	--localstatedir=&quot;${EPREFIX}&quot;/var/lib \
+	--prefix=&quot;${EPREFIX}&quot;/usr \
+	--mandir=&quot;${EPREFIX}&quot;/usr/share/man \
+	--sysconfdir=&quot;${EPREFIX}&quot;/etc \
+	${CTARGET:+--target=${CTARGET}} \
+	<i>${EXTRA_ECONF}</i> \
+	<i>configure options</i> || die &quot;econf failed&quot;</pre>
+    Note that the <i>EXTRA_ECONF</i> is for users only, not for ebuild writers.
+      If you wish to pass more options to configure, just pass the extra
+      arguments to <b>econf</b>. Also note that <b>econf</b> automatically calls
+      <b>die</b> if the configure script fails. Beginning with <b>EAPI 3</b>,
+      <b>econf</b> uses the <b>${EPREFIX}</b> variable which is disregarded for
+      prior <b>EAPI</b> values. Beginning with <b>EAPI 4</b>, <b>econf</b> adds
+      <i>--disable-dependency-tracking</i> to the arguments if the string
+      <i>disable-dependency-tracking</i> occurs in the output of <i>configure
+      --help</i>. Beginning with <b>EAPI 5</b>, <b>econf</b> adds
+      <i>disable-silent-rules</i> to the arguments if the string
+      <i>disable-silent-rules</i> occurs in the output of <i>configure
+      --help</i>. Beginning with <b>EAPI 6</b>, <b>econf</b> adds <i>docdir</i>
+      and <i>htmldir</i> if the corresponding string occurs in the output of
+      <i>configure --help</i>. Beginning with <b>EAPI 7</b>, <b>econf</b> adds
+      <i>with-sysroot</i> to the arguments if the string <i>with-sysroot</i>
+      occurs in the output of <i>configure --help</i>. Beginning with <b>EAPI
+      8</b>, <b>econf</b> adds <i>datarootdir</i> to the arguments if the string
+      <i>datarootdir</i> occurs in the output of <i>configure --help</i>.
+      Additionally, in <b>EAPI 8</b>, <b>econf</b> adds <i>disable-static</i> to
+      the arguments if the string <i>disable-static</i> or <i>enable-static</i>
+      occurs in the output of <i>configure --help</i>.</dd>
+  <dt id="emake"><a class="permalink" href="#emake"><b>emake <i>[make
+    options]</i></b></a></dt>
+  <dd>This must be used in place of `make` in ebuilds. Performs `${MAKE:-make}
+      ${MAKEOPTS} <i>make options</i> ${EXTRA_EMAKE}`, and calls `die`
+      automatically starting with <b>EAPI 4</b>.
+    <p class="Pp">The <b>MAKEOPTS</b> variable is set by the user so they can
+        enable features such as parallel builds; see <b>make.conf</b>(5) for
+        more details.</p>
+    <p class="Pp">The <b>EXTRA_EMAKE</b> knob is portage feature so developers
+        can override things while debugging ebuilds; it is not part of any EAPI
+        specification.</p>
+    <p class="Pp"><b>***WARNING***</b>
+      <br/>
+      You must make sure your build is happy with parallel makes (make -j2). It
+        should be tested thoroughly as parallel makes are notorious for failing
+        _sometimes_ but not always. If you determine that your package fails to
+        build in parallel, and you are unable to resolve the issue, then you
+        should run `<b>emake</b> -j1` explicitly. This is a last resort however
+        as it can significantly slow down builds on systems with lots of
+        processors.</p>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Install:"><a class="permalink" href="#Install:">Install:</a></h2>
+<dl class="Bl-tag">
+  <dt id="einstall"><a class="permalink" href="#einstall"><b>einstall <i>[make
+    options]</i></b></a></dt>
+  <dd>This is used as a replacement for make install. Performs:
+    <pre>make \
+	prefix=${ED}/usr \
+	datadir=${ED}/usr/share \
+	infodir=${ED}/usr/share/info \
+	localstatedir=${ED}/var/lib \
+	mandir=${ED}/usr/share/man \
+	sysconfdir=${ED}/etc \
+	<i>${EXTRA_EINSTALL}</i> \
+	<i>make options</i> \
+	install</pre>
+    Please do <b>not</b> use this in place of 'emake install DESTDIR=${D}'. That
+      is the preferred way of installing make-based packages. Also, do not
+      utilize the <i>EXTRA_EINSTALL</i> variable since it is for users. Banned
+      since <b>EAPI 6</b>.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="docompress"><a class="permalink" href="#docompress"><b>docompress
+    <i>[-x] &lt;path&gt; [list of more paths]</i></b></a></dt>
+  <dd></dd>
+</dl>
+<div class="Bd-indent">Beginning with <b>EAPI 4</b>, the <b>docompress</b>
+  helper is used to manage lists of files to be included or excluded from
+  optional compression. If the first argument is <b>-x</b>, add each of its
+  subsequent arguments to the exclusion list. Otherwise, add each argument to
+  the inclusion list. The inclusion list initially contains
+  <i>/usr/share/doc</i>, <i>/usr/share/info</i>, and <i>/usr/share/man</i>. The
+  exclusion list initially contains <i>/usr/share/doc/${PF}/html</i>.
+<p class="Pp">The optional compression shall be carried out after
+    <b>src_install</b> has completed, and before the execution of any subsequent
+    phase function. For each item in the inclusion list, pretend it has the
+    value of the <b>D</b> variable prepended, then:</p>
+<p class="Pp"></p>
+<div class="Bd-indent">If it is a directory, act as if every file or directory
+  immediately under this directory were in the inclusion list.
+<p class="Pp">If the item is a file, it may be compressed unless it has been
+    excluded as described below.</p>
+<p class="Pp">If the item does not exist, it is ignored.</p>
+</div>
+<p class="Pp">Whether an item is to be excluded is determined as follows: For
+    each item in the exclusion list, pretend it has the value of the <b>D</b>
+    variable prepended, then:</p>
+<p class="Pp"></p>
+<div class="Bd-indent">If it is a directory, act as if every file or directory
+  immediately under this directory were in the exclusion list.
+<p class="Pp">If the item is a file, it shall not be compressed.</p>
+<p class="Pp">If the item does not exist, it is ignored.</p>
+</div>
+</div>
+<dl class="Bl-tag">
+  <dt id="dosed"><a class="permalink" href="#dosed"><b>dosed
+    <i>&quot;s:orig:change:g&quot; &lt;filename&gt;</i></b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, the <b>dosed</b> helper no longer exists.
+      Ebuilds should call <b>sed</b>(1) directly (and assume that it is GNU
+      sed).
+    <p class="Pp">Performs sed in place on <i>filename</i> inside ${ED}. If no
+        expression is given then <i>&quot;s:${D}::g&quot;</i> is used as the
+        default expression. Note that this expression does <b>NOT</b> use the
+        offset prefix.
+      <br/>
+      <b>'dosed&#x00A0;&quot;s:/usr/local:/usr:g&quot;&#x00A0;/usr/bin/some-script'</b>
+        runs sed on ${ED}/usr/bin/some-script</p>
+  </dd>
+  <dt id="dodir"><a class="permalink" href="#dodir"><b>dodir <i>&lt;path&gt;
+    [more paths]</i></b></a></dt>
+  <dd>Creates directories inside of ${ED}.
+    <br/>
+    <b>'dodir&#x00A0;/usr/lib/apache'</b> creates ${ED}/usr/lib/apache. Note
+      that the do* functions will run <b>dodir</b> for you. If this directory
+      will be empty when it is merged, then please use <b>keepdir</b>
+    instead.</dd>
+  <dt id="diropts"><a class="permalink" href="#diropts"><b>diropts <i>[options
+    for install(1)]</i></b></a></dt>
+  <dd>Can be used to define options for the install function used in
+      <b>dodir</b>. The default is <i>-m0755</i>.</dd>
+  <dt id="into"><a class="permalink" href="#into"><b>into
+    <i>&lt;path&gt;</i></b></a></dt>
+  <dd>Sets the root (<i>DESTTREE</i>) for other functions like <b>dobin</b>,
+      <b>dosbin</b>, <b>doman</b>, <b>doinfo</b>, <b>dolib</b>.
+    <br/>
+    The default root is /usr.</dd>
+  <dt id="keepdir"><a class="permalink" href="#keepdir"><b>keepdir
+    <i>&lt;path&gt; [more paths]</i></b></a></dt>
+  <dd>Similar to <b>dodir</b>, but used to create directories that would
+      otherwise be empty. The treatment of completely-empty directories is
+      undefined by PMS, and using <b>keepdir</b> ensures that they are
+    tracked.</dd>
+  <dt id="dobin"><a class="permalink" href="#dobin"><b>dobin <i>&lt;binary&gt;
+    [list of more binaries]</i></b></a></dt>
+  <dd>Installs a <i>binary</i> or a list of binaries into <i>DESTTREE</i>/bin.
+      Creates all necessary dirs.</dd>
+  <dt id="dosbin"><a class="permalink" href="#dosbin"><b>dosbin
+    <i>&lt;binary&gt; [list of more binaries]</i></b></a></dt>
+  <dd>Installs a <i>binary</i> or a list of binaries into <i>DESTTREE</i>/sbin.
+      Creates all necessary dirs.</dd>
+  <dt id="doinitd"><a class="permalink" href="#doinitd"><b>doinitd <i>&lt;init.d
+    script&gt; [list of more init.d scripts]</i></b></a></dt>
+  <dd>Install Gentoo <i>init.d scripts</i>. They will be installed into the
+      correct location for Gentoo init.d scripts (/etc/init.d/). Creates all
+      necessary dirs.</dd>
+  <dt id="doconfd"><a class="permalink" href="#doconfd"><b>doconfd <i>&lt;conf.d
+    file&gt; [list of more conf.d file]</i></b></a></dt>
+  <dd>Install Gentoo <i>conf.d files</i>. They will be installed into the
+      correct location for Gentoo conf.d files (/etc/conf.d/). Creates all
+      necessary dirs.</dd>
+  <dt id="doenvd"><a class="permalink" href="#doenvd"><b>doenvd <i>&lt;env.d
+    entry&gt; [list of more env.d entries]</i></b></a></dt>
+  <dd>Install Gentoo <i>env.d entries</i>. They will be installed into the
+      correct location for Gentoo env.d entries (/etc/env.d/). Creates all
+      necessary dirs.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="dolib"><a class="permalink" href="#dolib"><b>dolib
+    <i>&lt;library&gt;</i> <i>[list of more libraries]</i></b></a></dt>
+  <dd></dd>
+  <dt id="dolib.a"><a class="permalink" href="#dolib.a"><b>dolib.a
+    <i>&lt;library&gt;</i> <i>[list of more libraries]</i></b></a></dt>
+  <dd></dd>
+  <dt id="dolib.so"><a class="permalink" href="#dolib.so"><b>dolib.so
+    <i>&lt;library&gt;</i> <i>[list of more libraries]</i></b></a></dt>
+  <dd>Installs a library or a list of libraries into <i>DESTTREE</i>/lib.
+      Creates all necessary dirs. dolib is banned in <b>EAPI 7</b>: use the more
+      specific <b>dolib.a</b> or <b>dolib.so</b> instead.</dd>
+  <dt id="libopts"><a class="permalink" href="#libopts"><b>libopts <i>[options
+    for install(1)]</i></b></a></dt>
+  <dd>Can be used to define options for the install function used in the
+      <b>dolib</b> functions. The default is <i>-m0644</i>. <b>libopts</b> is
+      banned in <b>EAPI 7</b>.</dd>
+  <dt id="doman"><a class="permalink" href="#doman"><b>doman
+    <i>[-i18n=&lt;locale&gt;]</i> <i>&lt;man-page&gt; [list of more
+    man-pages]</i></b></a></dt>
+  <dd>Installs manual-pages into /usr/share/man/man[0-9n] depending on the
+      manual file ending. The files are compressed if they are not already. You
+      can specify locale-specific manpages with the <i>-i18n</i> option. Then
+      the man-page will be installed into
+      /usr/share/man/<i>&lt;locale&gt;</i>/man[0-9n]. Beginning with <b>EAPI
+      2</b>, a locale-specific manpage which contains a locale in the file name
+      will be installed in /usr/share/man/<i>&lt;locale&gt;</i>/man[0-9n], with
+      the locale portion of the file name removed, and the <i>-i18n</i> option
+      has no effect. For example, with <b>EAPI 2</b>, a manpage named
+      foo.<i>&lt;locale&gt;</i>.1 will be installed as
+      /usr/share/man/<i>&lt;locale&gt;</i>/man1/foo.1. Beginning with <b>EAPI
+      4</b>, the <i>-i18n</i> option takes precedence over the locale suffix of
+      the file name.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="dohard"><a class="permalink" href="#dohard"><b>dohard
+    <i>&lt;filename&gt; &lt;linkname&gt;</i></b></a></dt>
+  <dd>Beginning with <b>EAPI 4</b>, the <b>dohard</b> helper no longer exists.
+      Ebuilds should call <b>ln</b>(1) directly.</dd>
+  <dt id="dosym"><a class="permalink" href="#dosym"><b>dosym <i>[-r]
+    </i><i>&lt;filename&gt; &lt;linkname&gt;</i></b></a></dt>
+  <dd>Performs the ln command to create a symlink. Setting -r creates a relative
+      symlink. The -r option is available beginning with <b>EAPI 8</b>.</dd>
+  <dt id="doheader"><a class="permalink" href="#doheader"><b>doheader <i>[-r]
+    &lt;file&gt; [list of more files]</i></b></a></dt>
+  <dd>Installs the given header files into /usr/include/, by default with file
+      mode <i>0644</i> (this can be overridden with the <b>insopts</b>
+      function). Setting -r sets recursive. The <b>doheader</b> helper is
+      available beginning with <b>EAPI 5</b>.</dd>
+  <dt id="dohtml"><a class="permalink" href="#dohtml"><b>dohtml <i> [-a
+    filetypes] [-r] [-x list-of-dirs-to-ignore]
+    [list-of-files-and-dirs]</i></b></a></dt>
+  <dd>Installs the files in the list of files (space-separated list) into
+      /usr/share/doc/${PF}/html provided the file ends in .htm, .html, .css,
+      .js, .gif, .jpeg, .jpg, or .png. Setting <i>-a</i> limits what types of
+      files will be included, <i>-A</i> appends to the default list, setting
+      <i>-x</i> sets which dirs to exclude (CVS excluded by default), <i>-p</i>
+      sets a document prefix, <i>-r</i> sets recursive. <b>dohtml</b> is banned
+      in <b>EAPI 7</b>: use <b>dodoc</b> and <b>docinto</b> instead.</dd>
+  <dt id="doinfo"><a class="permalink" href="#doinfo"><b>doinfo
+    <i>&lt;info-file&gt; [list of more info-files]</i></b></a></dt>
+  <dd>Installs info-pages into <i>DESTDIR</i>/info. Files are automatically
+      gzipped. Creates all necessary dirs.</dd>
+  <dt id="domo"><a class="permalink" href="#domo"><b>domo <i>&lt;locale-file&gt;
+    [list of more locale-files]</i></b></a></dt>
+  <dd>Installs locale-files into <i>DESTDIR</i>/usr/share/locale/[LANG]
+      depending on local-file's ending. Creates all necessary dirs.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="fowners"><a class="permalink" href="#fowners"><b>fowners
+    <i>[-h|-H|-L|-P|-R] [user][:group] &lt;file&gt; [files]</i></b></a></dt>
+  <dd></dd>
+  <dt id="fperms"><a class="permalink" href="#fperms"><b>fperms <i>[-R]
+    &lt;permissions&gt; &lt;file&gt; [files]</i></b></a></dt>
+  <dd>Performs chown (<b>fowners</b>) or chmod (<b>fperms</b>), applying
+      <i>permissions</i> to <i>files</i>.</dd>
+  <dt id="insinto"><a class="permalink" href="#insinto"><b>insinto
+    <i>[path]</i></b></a></dt>
+  <dd>Sets the destination path for the <b>doins</b> function.
+    <br/>
+    The default path is /.</dd>
+  <dt id="insopts"><a class="permalink" href="#insopts"><b>insopts <i>[options
+    for install(1)]</i></b></a></dt>
+  <dd>Can be used to define options for the install function used in
+      <b>doins</b>. The default is <i>-m0644</i>.</dd>
+  <dt id="doins"><a class="permalink" href="#doins"><b>doins <i>[-r]
+    &lt;file&gt; [list of more files]</i></b></a></dt>
+  <dd>Installs files into the path controlled by <b>insinto</b>. This function
+      uses <b>install</b>(1). Creates all necessary dirs. Setting -r sets
+      recursive. Beginning with <b>EAPI 4</b>, both <b>doins</b> and
+      <b>newins</b> preserve symlinks. In <b>EAPI 3</b> and earlier, symlinks
+      are dereferenced rather than preserved.</dd>
+  <dt id="exeinto"><a class="permalink" href="#exeinto"><b>exeinto
+    <i>[path]</i></b></a></dt>
+  <dd>Sets the destination path for the <b>doexe</b> function.
+    <br/>
+    The default path is /.</dd>
+  <dt id="exeopts"><a class="permalink" href="#exeopts"><b>exeopts <i>[options
+    for install(1)]</i></b></a></dt>
+  <dd>Can be used to define options for the install function used in
+      <b>doexe</b>. The default is <i>-m0755</i>.</dd>
+  <dt id="doexe"><a class="permalink" href="#doexe"><b>doexe
+    <i>&lt;executable&gt; [list of more executables]</i></b></a></dt>
+  <dd>Installs executables into the path controlled by <b>exeinto</b>. This
+      function uses <b>install</b>(1). Creates all necessary dirs. Behavior is
+      undefined if <b>exeinto</b> has not yet been called.</dd>
+  <dt id="docinto"><a class="permalink" href="#docinto"><b>docinto
+    <i>[path]</i></b></a></dt>
+  <dd>Sets the subdir used by <b>dodoc</b> and <b>dohtml</b> when installing
+      into the document tree (based in /usr/share/doc/${PF}/). Default is no
+      subdir, or just &quot;&quot;.</dd>
+  <dt id="dodoc"><a class="permalink" href="#dodoc"><b>dodoc <i>[-r]
+    &lt;document&gt; [list of more documents]</i></b></a></dt>
+  <dd>Installs a document or a list of documents into
+      /usr/share/doc/${PF}/<i>&lt;docinto path&gt;</i>. Documents are marked for
+      compression. Creates all necessary dirs. Beginning with <b>EAPI 4</b>,
+      there is support for recursion, enabled by the new <i>-r</i> option.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="newbin"><a class="permalink" href="#newbin"><b>newbin <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newsbin"><a class="permalink" href="#newsbin"><b>newsbin <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newinitd"><a class="permalink" href="#newinitd"><b>newinitd <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newconfd"><a class="permalink" href="#newconfd"><b>newconfd <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newenvd"><a class="permalink" href="#newenvd"><b>newenvd <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newlib.so"><a class="permalink" href="#newlib.so"><b>newlib.so
+    <i>&lt;old file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newlib.a"><a class="permalink" href="#newlib.a"><b>newlib.a <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newman"><a class="permalink" href="#newman"><b>newman <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newins"><a class="permalink" href="#newins"><b>newins <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newexe"><a class="permalink" href="#newexe"><b>newexe <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd></dd>
+  <dt id="newdoc"><a class="permalink" href="#newdoc"><b>newdoc <i>&lt;old
+    file&gt; &lt;new filename&gt;</i></b></a></dt>
+  <dd>All these functions act like the do* functions, but they only work with
+      one file and the file is installed as <i>[new filename]</i>. Beginning
+      with <b>EAPI 5</b>, standard input is read when the first parameter is -
+      (a hyphen).
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<pre># Copyright 1999-2022 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+EAPI=8
+inherit another-eclass some-eclass
+DESCRIPTION=&quot;Super-useful stream editor (sed)&quot;
+HOMEPAGE=&quot;https://www.gnu.org/software/sed/&quot;
+SRC_URI=&quot;ftp://alpha.gnu.org/pub/gnu/${PN}/${P}.tar.gz&quot;
+LICENSE=&quot;GPL-2&quot;
+SLOT=&quot;0&quot;
+KEYWORDS=&quot;~amd64&quot;
+BDEPEND=&quot;nls? ( sys-devel/gettext )&quot;
+src_configure() {
+	econf \
+		--bindir=&quot;${EPREFIX}&quot;/bin
+}
+src_install() {
+	emake DESTDIR=&quot;${D}&quot; install
+	dodoc NEWS README* THANKS AUTHORS BUGS ChangeLog
+}</pre>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<dl class="Bl-tag">
+  <dt id="The"><a class="permalink" href="#The">The
+    <i>/usr/lib/portage/bin/ebuild.sh</i> script.</a></dt>
+  <dd></dd>
+  <dt id="The~2"><a class="permalink" href="#The~2">The helper apps in
+    <i>/usr/lib/portage/bin</i>.</a></dt>
+  <dd></dd>
+  <dt><b>/etc/portage/make.conf</b></dt>
+  <dd>Contains variables for the build-process and overwrites those in
+      make.defaults.</dd>
+  <dt><b>/usr/share/portage/config/make.globals</b></dt>
+  <dd>Contains the default variables for the build-process, you should edit
+      <i>/etc/portage/make.conf</i> instead.</dd>
+  <dt><b>/etc/portage/color.map</b></dt>
+  <dd>Contains variables customizing colors.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>ebuild</b>(1), <b>make.conf</b>(5), <b>color.map</b>(5)</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report bugs via https://bugs.gentoo.org/</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Achim Gottinger &lt;achim@gentoo.org&gt;
+Mark Guertin &lt;gerk@gentoo.org&gt;
+Nicholas Jones &lt;carpaski@gentoo.org&gt;
+Mike Frysinger &lt;vapier@gentoo.org&gt;
+Arfrever Frehtes Taifersar Arahesis &lt;arfrever@apache.org&gt;
+Fabian Groffen &lt;grobian@gentoo.org&gt;</pre>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Apr 2023</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>

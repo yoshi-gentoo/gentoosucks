@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="style4.css" type="text/css" media="all"/>
+  <title>EMAINT(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">EMAINT(1)</td>
+    <td class="head-vol">Portage</td>
+    <td class="head-rtitle">EMAINT(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">emaint - performs package management related system health checks
+    and maintenance</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<p class="Pp"><b>emaint</b> [<i>options</i>] [<b>all</b> | <b>binhost</b> |
+    <b>cleanresume</b> | <b>merges</b> | <b>movebin</b> | <b>moveinst</b> |
+    <b>sync</b> | <b>world</b>]</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp">The emaint program provides a command line interface to package
+    management health checks and maintenance.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="COMMANDS"><a class="permalink" href="#COMMANDS">COMMANDS</a></h1>
+<dl class="Bl-tag">
+  <dt id="all"><a class="permalink" href="#all"><b>all</b></a></dt>
+  <dd>Perform all supported commands that accept the specified option.</dd>
+  <dt id="binhost"><a class="permalink" href="#binhost"><b>binhost</b></a></dt>
+  <dd>Generate a metadata index for binary packages located in <b>PKGDIR</b>
+      (for download by remote clients). See the <b>PORTAGE_BINHOST</b>
+      documentation in the <b>make.conf</b>(5) man page for additional
+      information.
+    <br/>
+    OPTIONS: check, fix</dd>
+  <dt id="cleanconfmem"><a class="permalink" href="#cleanconfmem"><b>cleanconfmem</b></a></dt>
+  <dd>Discard no longer installed config tracker entries.
+    <br/>
+    OPTIONS: check, fix</dd>
+  <dt id="cleanresume"><a class="permalink" href="#cleanresume"><b>cleanresume</b></a></dt>
+  <dd>Discard merge lists saved for the <b>emerge</b>(1) <b>--resume</b> action.
+    <br/>
+    OPTIONS: check, fix</dd>
+  <dt id="logs"><a class="permalink" href="#logs"><b>logs</b></a></dt>
+  <dd>Clean out old logs from the <b>PORTAGE_LOGDIR</b> using the command
+      <b>PORTAGE_LOGDIR_CLEAN</b>. See the <b>make.conf</b>(5) man page for
+      additional information as well as enabling the <b>'clean-logs'</b> feature
+      in emerge to do this automatically.
+    <br/>
+    OPTIONS: check, clean</dd>
+  <dt id="merges"><a class="permalink" href="#merges"><b>merges</b></a></dt>
+  <dd>Scan for failed package merges and attempt to fix those failed packages.
+    <br/>
+    OPTIONS: check, fix, purge</dd>
+  <dt id="movebin"><a class="permalink" href="#movebin"><b>movebin</b></a></dt>
+  <dd>Perform package move updates for binary packages located in <b>PKGDIR</b>.
+    <br/>
+    OPTIONS: check, fix</dd>
+  <dt id="moveinst"><a class="permalink" href="#moveinst"><b>moveinst</b></a></dt>
+  <dd>Perform package move updates for installed packages.
+    <br/>
+    OPTIONS: check, fix</dd>
+  <dt id="revisions"><a class="permalink" href="#revisions"><b>revisions</b></a></dt>
+  <dd>Purge repo_revisions history file.
+    <br/>
+    OPTIONS: purgerepos, purgeallrepos</dd>
+  <dt id="sync"><a class="permalink" href="#sync"><b>sync</b></a></dt>
+  <dd>Perform sync actions on specified repositories.
+    <br/>
+    OPTIONS: allrepos, auto, repo</dd>
+  <dt id="world"><a class="permalink" href="#world"><b>world</b></a></dt>
+  <dd>Fix problems in the <i>world</i> file.
+    <br/>
+    OPTIONS: check, fix</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DEFAULT_OPTIONS_(Not_supported_in_all_commands)"><a class="permalink" href="#DEFAULT_OPTIONS_(Not_supported_in_all_commands)">DEFAULT
+  OPTIONS (Not supported in all commands)</a></h1>
+<dl class="Bl-tag">
+  <dt id="c"><a class="permalink" href="#c"><b>-c</b>, <b>--check</b></a></dt>
+  <dd>Check for any problems that may exist.</dd>
+  <dt id="f"><a class="permalink" href="#f"><b>-f</b>, <b>--fix</b></a></dt>
+  <dd>Fix any problems that may exist.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS_logs_command_only"><a class="permalink" href="#OPTIONS_logs_command_only">OPTIONS
+  logs command only</a></h1>
+<dl class="Bl-tag">
+  <dt id="C"><a class="permalink" href="#C"><b>-C</b>, <b>--clean</b></a></dt>
+  <dd>Cleans the logs from <b>PORTAGE_LOGDIR</b></dd>
+  <dt id="p"><a class="permalink" href="#p"><b>-p</b>, <b>--pretend</b></a></dt>
+  <dd>Sets pretend mode (same as -c, --check) for use with the -C, --clean
+      OPTION</dd>
+  <dt id="t"><a class="permalink" href="#t"><b>-t</b>&#x00A0;<i>NUM</i>,&#x00A0;<b>--time</b>&#x00A0;<i>NUM</i></a></dt>
+  <dd>Changes the minimum age <i>NUM</i> (in days) of the logs to be listed or
+      deleted.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS_merges_command_only"><a class="permalink" href="#OPTIONS_merges_command_only">OPTIONS
+  merges command only</a></h1>
+<dl class="Bl-tag">
+  <dt id="y"><a class="permalink" href="#y"><b>-y</b>, <b>--yes</b></a></dt>
+  <dd>Do not prompt for emerge invocations.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS_revisions_command_only"><a class="permalink" href="#OPTIONS_revisions_command_only">OPTIONS
+  revisions command only</a></h1>
+<dl class="Bl-tag">
+  <dt id="purgeallrepos"><a class="permalink" href="#purgeallrepos"><b>--purgeallrepos</b></a></dt>
+  <dd>Purge revisions for all repos.</dd>
+  <dt id="purgerepos"><a class="permalink" href="#purgerepos"><b>--purgerepos</b>&#x00A0;<i>REPO</i></a></dt>
+  <dd>Purge revisions for the specified repo(s).</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS_sync_command_only"><a class="permalink" href="#OPTIONS_sync_command_only">OPTIONS
+  sync command only</a></h1>
+<dl class="Bl-tag">
+  <dt id="a"><a class="permalink" href="#a"><b>-a</b>, <b>--auto</b></a></dt>
+  <dd>Sync repositories which have their auto-sync setting set yes, true.</dd>
+  <dt id="A"><a class="permalink" href="#A"><b>-A</b>,
+    <b>--allrepos</b></a></dt>
+  <dd>Sync all repositories which have a sync-uri specified.</dd>
+  <dt id="r"><a class="permalink" href="#r"><b>-r</b>,
+    <b>--repo</b>&#x00A0;<i>REPO</i></a></dt>
+  <dd>Sync the repository specified.</dd>
+  <dt id="sync-submodule"><a class="permalink" href="#sync-submodule"><b>--sync-submodule</b>&#x00A0;<i>&lt;glsa|news|profiles&gt;</i></a></dt>
+  <dd>Restrict sync to the specified submodule(s). This option may be specified
+      multiple times, in order to sync multiple submodules. Currently, this
+      option has no effect for sync protocols other than rsync.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="REPORTING_BUGS"><a class="permalink" href="#REPORTING_BUGS">REPORTING
+  BUGS</a></h1>
+<p class="Pp">Please report bugs via https://bugs.gentoo.org/</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<pre>Pavel Kazakov &lt;nullishzero@gentoo.org&gt;
+Mike Frysinger &lt;vapier@gentoo.org&gt;
+Brian Dolbec &lt;dolsen@gentoo.org&gt;</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<dl class="Bl-tag">
+  <dt><b>/var/lib/portage/world</b></dt>
+  <dd>Contains a list of all user-specified packages.</dd>
+  <dt><b>/var/lib/portage/config</b></dt>
+  <dd>Contains the paths and md5sums of all the config files being tracked.</dd>
+  <dt><b>/var/lib/portage/failed-merges</b></dt>
+  <dd>Contains the packages and timestamps of any failed merges being cleaned
+      from the system, and to be re-emerged.</dd>
+  <dt><b>/var/lib/portage/repo_revisions</b></dt>
+  <dd>Contains the most recent repository revisions obtained via either
+      <b>emaint sync</b> or <b>emerge --sync</b>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>emerge</b>(1), <b>portage</b>(5)</p>
+</section>
+</div>
+<aside class="man-sidebar">
+  <h2><a href="https://yoshi-gentoo.github.io/gentoosucks/">HOME</a></h2>
+  <ul>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/color.map.5">color.map.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/dispatch-conf.1">dispatch-conf.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.1">ebuild.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/ebuild.5">ebuild.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/egencache.1">egencache.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emaint.1">emaint.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emerge.1">emerge.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/emirrordist.1">emirrordist.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/env-update.1">env-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/etc-update.1">etc-update.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/fixpackages.1">fixpackages.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/glsa-check.1">glsa-check.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/make.conf.5">make.conf.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/meson.build">meson.build</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/portage.5">portage.5</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/quickpkg.1">quickpkg.1</a></li>
+    <li><a href="https://yoshi-gentoo.github.io/gentoosucks/manpages/xpak.5">xpak.5</a></li>
+  </ul>
+</aside>
+<table class="foot">
+  <tr>
+    <td class="foot-date">Mar 2024</td>
+    <td class="foot-os">Portage @VERSION@</td>
+  </tr>
+</table>
+</body>
+</html>
